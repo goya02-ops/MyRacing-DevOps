@@ -135,11 +135,21 @@ En código existente: tests de caracterización primero, después refactor.
   `pnpm exec` con binario lockeado) y S7636 (secrets solo en `env:`,
   nunca expandidos en `run:`).
 
-## MCPs: Mercado Pago, Railway, Vercel (`opencode.json`)
+## MCPs: Mercado Pago, Railway, Vercel (`opencode.json` / `.mcp.json`)
 
-- Servers remotos con OAuth individual: `mercadopago`, `railway`, `vercel`.
-  La config se comparte por repo (commiteada, sin secretos); cada integrante
-  se autentica con su cuenta vía `/mcps`.
+- Servers remotos: `mercadopago`, `railway`, `vercel`. La config se comparte
+  por repo (commiteada, sin secretos) en `opencode.json` (OpenCode) y
+  `.mcp.json` (Claude Code), con los mismos servers en ambos.
+- Formato de `opencode.json`: servers bajo `mcp.servers` (formato actual de
+  OpenCode). Ponerlos directo bajo `mcp` es el formato viejo, deprecado en el
+  schema.
+- Auth:
+  - `mercadopago`: **Access Token** leído de la variable de entorno
+    `MERCADOPAGO_ACCESS_TOKEN` (header `Authorization: Bearer …`, OAuth
+    desactivado). Cada integrante la exporta en su shell con el token de su
+    cuenta de **prueba**; nunca se commitea.
+  - `railway` y `vercel`: OAuth individual (cada integrante se autentica
+    con su cuenta vía `/mcps` en OpenCode o `/mcp` en Claude Code).
 - MP: ver preferencias/pagos en test, usuarios de prueba, historial de
   webhooks. No se usa en tests automatizados (evitan MP por diseño). Usar
   cuenta de **prueba**.
@@ -152,8 +162,11 @@ En código existente: tests de caracterización primero, después refactor.
 
 ## Producto y diseño
 
-- `PRODUCT.md` / `DESIGN.md` (raíz del frontend) son artefactos compartidos
-  commiteados: salen de `/impeccable init` y los lee cada comando de diseño.
+- `PRODUCT.md` (raíz del frontend) es un artefacto compartido commiteado:
+  sale de `/impeccable init` y lo lee cada comando de diseño.
+- `DESIGN.md` **todavía no existe** (pendiente): se crea en la raíz del
+  frontend cuando se defina el diseño con MUI, y a partir de ahí se commitea
+  igual que `PRODUCT.md`.
 - Telemetría de Impeccable apagada para todo el proyecto vía
   `"telemetry": false` en `.impeccable/config.json` (solo ese archivo de
   `.impeccable/` se commitea; capturas y sesiones van por `.gitignore`).
@@ -164,5 +177,6 @@ En código existente: tests de caracterización primero, después refactor.
   `*.entity.ts` con imports explícitos en `orm.ts`, RequestContext/EM,
   secretos JWT por defecto inseguros, etc.
 - `MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, FE-15/FE-16.
-- `VARIABLES-ENTORNO-MERCADOPAGO.md` — pasarela de pagos.
+- `docs/variables-entorno/mercadopago.md` — pasarela de pagos.
+- `docs/enunciado.md` — consigna del TP.
 - `docs/politica-git/` — Gitflow simplificado.
