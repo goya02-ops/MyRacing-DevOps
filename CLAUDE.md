@@ -40,6 +40,8 @@ Abajo va solo lo que Claude necesita además de eso.
 - **Roles TDD**: los roles `tester`, `programador` y `juez` de `AGENTS.md`
   se pueden correr como subagentes de Claude. El pipeline y el límite de 3
   rondas son los mismos; los subagentes no pushean ni abren PRs.
+  Santiago ya conoce esta metodología y Claude la sigue tal cual: no hace
+  falta explicarla ni preguntar por ella al iniciar.
 - **Skills**: las skills vendoreadas viven en `<repo>/.agents/skills/`. Claude
   no las autodescubre ahí: leer el `SKILL.md` directo cuando aplique.
 
