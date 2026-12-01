@@ -11,10 +11,15 @@ propio ciclo de vida (ramas, CI/CD, deploy):
 
 ```
 MyRacing-DevOps/                  ← este repo (orquestación y docs)
+├── AGENTS.md                     # Metodología, gates y convenciones (fuente de verdad)
+├── CLAUDE.md                     # Diferencias para Claude Code (importa AGENTS.md)
 ├── compose.dev.yaml              # Opcional: solo MySQL 8 para desarrollo
-├── docs/                         # Diagramas, política de git y minutas del TP
-├── Enunciado.md                  # Consigna del trabajo práctico
-└── README.md
+├── opencode.json / .mcp.json     # MCPs del equipo (OpenCode / Claude Code), sin secretos
+├── docs/
+│   ├── enunciado.md              # Consigna del trabajo práctico
+│   ├── variables-entorno/        # Variables de entorno (Mercado Pago)
+│   └── diagramas/  minutas/  politica-git/
+├── README.md
 ├── MyRacing-Backend/             → goya02-ops/MyRacing-Backend (clon local, NO versionado acá)
 │   Express 5 + TypeScript + MikroORM + MySQL
 └── MyRacing-Frontend/            → goya02-ops/MyRacing-Frontend (clon local, NO versionado acá)
@@ -28,7 +33,9 @@ desde su propio repositorio en GitHub.
 
 ## Requisitos Previos
 
-- **Node.js 20+** y **pnpm** (`npm install -g pnpm`)
+- **Node.js 22** (la versión que fija la CI de ambos sub-repos).
+- **pnpm 12** vía Corepack: `corepack enable`. Cada sub-repo fija la versión
+  exacta en `packageManager` (`package.json`) y Corepack la resuelve sola.
 - **MySQL 8** accesible (nativo, cloud o vía Docker opcional, ver abajo)
 
 ---
@@ -54,7 +61,7 @@ El backend necesita un MySQL 8 con una base `myracing`. Opciones:
 
 ```bash
 cp MyRacing-Backend/.env.example MyRacing-Backend/.env
-cp MyRacing-Frontend/.env.example MyRacing-Frontend/.env   # si existe; el frontend usa VITE_*
+cp MyRacing-Frontend/.env.example MyRacing-Frontend/.env.local   # VITE_API_BASE_URL, VITE_MP_PUBLIC_KEY
 ```
 
 ### 3. Instalar dependencias
@@ -85,19 +92,23 @@ cd MyRacing-Frontend && pnpm dev
 ### Backend
 
 ```bash
-pnpm dev      # Desarrollo (tsx con hot reload)
-pnpm build    # Compilar TypeScript
-pnpm start    # Producción
-pnpm test     # Tests (Vitest)
+pnpm dev            # Desarrollo (tsx con hot reload)
+pnpm build          # Compilar TypeScript
+pnpm start          # Producción
+pnpm lint           # ESLint (--max-warnings 0)
+pnpm test           # Tests (Vitest; requiere MySQL alcanzable)
+pnpm test:coverage  # Cobertura (gate de main: ≥80%)
 ```
 
 ### Frontend
 
 ```bash
-pnpm dev      # Desarrollo (Vite)
-pnpm build    # Build producción
-pnpm lint     # Linting
-pnpm test     # Tests (Vitest)
+pnpm dev            # Desarrollo (Vite)
+pnpm build          # Build producción
+pnpm lint           # ESLint (--max-warnings 0)
+pnpm test           # Tests unitarios (Vitest)
+pnpm test:coverage  # Cobertura (gate de main: ≥80%)
+pnpm test:e2e       # E2E (Playwright, necesita backend + MySQL)
 ```
 
 ---
@@ -108,10 +119,15 @@ pnpm test     # Tests (Vitest)
   unit, integración y e2e) que corre en cada PR/push.
 - **E2E** vive en el pipeline del **frontend** y levanta el backend real + MySQL
   de forma efímera en CI.
-- **Deploy**: por **buildpack** (Railway/Render) desde cada sub-repo. **Docker
-  NO es requisito**: el deploy no usa imágenes; el contenedor de MySQL
-  (`compose.dev.yaml`) es solo una comodidad opcional para desarrollo.
-- El deploy está **bloqueado si fallan los tests** del repo correspondiente.
+- **Gates de `main`**: además de los tests, cobertura total ≥80% y Quality
+  Gate de SonarCloud (detalle en `AGENTS.md`).
+- **Deploy del frontend**: Vercel publica `main` automáticamente (integración
+  Git). El workflow `Deploy` del frontend solo audita el Quality Gate
+  post-merge.
+- **Deploy del backend**: workflow `Deploy` a **Railway** (`railway up`), que
+  corre solo si el CI de `main` pasó y aborta si el Quality Gate no está OK.
+- **Docker NO es requisito**: el contenedor de MySQL (`compose.dev.yaml`) es
+  solo una comodidad opcional para desarrollo.
 
 ---
 
@@ -119,8 +135,8 @@ pnpm test     # Tests (Vitest)
 
 ### Variables de Entorno (Backend)
 
-Ver `MyRacing-Backend/.env.example` y heredar `MyRacing-DevOps/VARIABLES-ENTORNO-MERCADOPAGO.md`
-para el flujo de pagos.
+Ver `MyRacing-Backend/.env.example` y, para el flujo de pagos,
+[`docs/variables-entorno/mercadopago.md`](docs/variables-entorno/mercadopago.md).
 
 | Variable             | Descripción              | Valor por defecto     |
 | -------------------- | ------------------------ | --------------------- |
@@ -133,6 +149,8 @@ para el flujo de pagos.
 | `JWT_REFRESH_SECRET` | Secret JWT refresh       | -                     |
 | `URL_FRONTEND`       | URL frontend             | `http://localhost:5173` |
 | `URL_BACKEND`        | URL backend              | `http://localhost:3000` |
+| `MERCADOPAGO_ACCESS_TOKEN` | Access Token de MP (privado) | -               |
+| `URL_WEBHOOK_MP`     | Webhook de Mercado Pago  | `http://localhost:3000/api/payment/wh-mp` |
 
 ---
 
@@ -158,7 +176,8 @@ para el flujo de pagos.
 Cada sub-repo sigue **Gitflow simplificado** (ver `docs/politica-git/`):
 - `main` = estable / release (defensa).
 - `develop` = integración.
-- `feature/<tema>` → PR a `develop`.
+- `feature/<tema>` → PR a `develop` (trabajo sin issue: `chore/<tema>`).
+- Este repo (DevOps) solo tiene `main`: sus PRs van directo contra `main`.
 - Release: PR `develop` → `main` (+ tag).
 
 El seguimiento del equipo se registra en `docs/minutas/`.

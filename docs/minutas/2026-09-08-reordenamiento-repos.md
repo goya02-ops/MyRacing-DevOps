@@ -1,7 +1,7 @@
 # Minutas — MyRacing
 
 Registro de reuniones y avances del equipo para la gestión del proyecto
-(requisito `Enunciado.md` §4 — metodologías ágiles y evidencia de seguimiento).
+(requisito [`docs/enunciado.md`](../enunciado.md) §4 — metodologías ágiles y evidencia de seguimiento).
 
 ## Metodología
 
