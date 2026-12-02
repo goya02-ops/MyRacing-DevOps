@@ -1,0 +1,17 @@
+# Imagen de desarrollo del backend. El código entra por bind mount (ver
+# compose.yaml); acá solo se instalan las dependencias para cachearlas.
+FROM node:22-alpine
+
+WORKDIR /app
+
+# corepack baja el pnpm exacto de `packageManager`; sin esta variable frena
+# el build pidiendo confirmación interactiva.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+
+# `app` es el sub-repo (contexto nombrado en compose.yaml).
+COPY --from=app package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+EXPOSE 3000
+CMD ["pnpm", "dev"]

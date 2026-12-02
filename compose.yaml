@@ -1,0 +1,64 @@
+# Stack completo de desarrollo en Docker: MySQL (de compose.dev.yaml) +
+# backend + frontend con hot reload por bind mount. No es un deploy: producción
+# sale por buildpack (Railway) y Vercel. Variables en .env (ver .env.example).
+include:
+  - compose.dev.yaml
+
+services:
+  backend:
+    build:
+      # El contexto es docker/ y el sub-repo entra como contexto nombrado `app`:
+      # compose resuelve `dockerfile` relativo al contexto, así que con el
+      # sub-repo como contexto la ruta cambiaría entre clon anidado y carpetas
+      # hermanas. BuildKit solo transfiere de `app` los archivos que copia el
+      # Dockerfile, por eso no hace falta .dockerignore.
+      context: docker
+      dockerfile: backend.Dockerfile
+      additional_contexts:
+        app: ${BACKEND_DIR:-./MyRacing-Backend}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ${BACKEND_DIR:-./MyRacing-Backend}:/app
+      # Volumen anónimo: conserva el node_modules instalado en la imagen (Linux)
+      # en vez del del host que tapa el bind mount.
+      - /app/node_modules
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-myracing}
+      DB_USER: ${DB_USER:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-MiR@cing_2025!}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env de DevOps (ver .env.example)}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Falta JWT_REFRESH_SECRET en .env de DevOps (ver .env.example)}
+      # El backend no arranca sin token (lo exige al importar el módulo de pagos):
+      # se corta acá con un mensaje claro en vez de un crash en los logs.
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:?Falta MERCADOPAGO_ACCESS_TOKEN (token de prueba de MP; ver .env.example)}
+      URL_FRONTEND: http://localhost:5173
+      URL_BACKEND: http://localhost:3000
+      URL_WEBHOOK_MP: http://localhost:3000/api/payment/wh-mp
+    networks:
+      - myracing-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: docker
+      dockerfile: frontend.Dockerfile
+      additional_contexts:
+        app: ${FRONTEND_DIR:-./MyRacing-Frontend}
+    ports:
+      - "5173:5173"
+    volumes:
+      - ${FRONTEND_DIR:-./MyRacing-Frontend}:/app
+      - /app/node_modules
+    environment:
+      # La URL la usa el navegador del host, no el contenedor: va a localhost.
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000/api}
+      VITE_MP_PUBLIC_KEY: ${VITE_MP_PUBLIC_KEY:-}
+    networks:
+      - myracing-network
+    depends_on:
+      - backend

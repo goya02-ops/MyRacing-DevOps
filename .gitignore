@@ -12,3 +12,5 @@ MyRacing-Backend/
 # Archivos generados o logs
 .DS_Store
 *.log
+# Variables locales de compose (copiar desde .env.example)
+.env
