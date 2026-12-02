@@ -13,6 +13,8 @@ Abajo va solo lo que Claude necesita además de eso.
   inscripción a carrera. `docs/politica-git/`: Gitflow simplificado.
   `docs/minutas/`: registro del equipo.
 - `compose.dev.yaml`: solo MySQL 8 para desarrollo (puerto 3307).
+  `compose.yaml` lo incluye y suma backend y frontend con los Dockerfiles de
+  dev de `docker/` (stack completo en Docker, variables en `.env`).
 - `docs/variables-entorno/mercadopago.md`: variables de la pasarela de pagos.
 - `opencode.json` (OpenCode) y `.mcp.json` (Claude Code): MCPs remotos
   (`mercadopago`, `railway`, `vercel`), mismos servers en los dos.
