@@ -37,12 +37,15 @@ desde su propio repositorio en GitHub.
 
 ## Requisitos Previos
 
-- **Node.js 22** (la versión que fija la CI de ambos sub-repos).
-- **pnpm 12** vía Corepack: `corepack enable`. Cada sub-repo fija la versión
-  exacta en `packageManager` (`package.json`) y Corepack la resuelve sola.
-- **Docker** con Compose v2.20 o superior (usa `include`), para la DB en la
-  opción A y para todo el stack en la opción B. Si preferís MySQL 8 nativo,
-  ver "MySQL sin Docker" más abajo.
+- **Node.js 22** (solo opción A; la versión que fija la CI de ambos sub-repos).
+- **pnpm 12** (solo opción A) vía Corepack: `corepack enable`. Cada sub-repo
+  fija la versión exacta en `packageManager` (`package.json`) y Corepack la
+  resuelve sola.
+- **Docker** con Compose v2.20 o superior (usa `include`): para todo el stack
+  en la opción B y para la DB en la opción A. Si preferís MySQL 8 nativo, ver
+  "MySQL sin Docker" más abajo.
+- **bash y curl** para `scripts/verificar-stack.sh` (en Windows, Git Bash o
+  WSL).
 
 ---
 
@@ -78,6 +81,9 @@ cd MyRacing-Backend && pnpm dev     # tsx con hot reload, :3000
 cd MyRacing-Frontend && pnpm dev    # Vite, :5173
 ```
 
+Si los sub-repos son carpetas hermanas de `MyRacing-DevOps` (no están
+adentro), usá `../MyRacing-Backend` y `../MyRacing-Frontend` en los comandos.
+
 Para bajar la DB: `docker compose -f compose.dev.yaml down`.
 
 ### (B) Todo en Docker
@@ -91,6 +97,16 @@ El código de cada sub-repo se monta en el contenedor, así que los cambios se
 recargan solos (no hace falta rebuild por cada cambio). Solo hay que volver a
 buildear si cambia el `pnpm-lock.yaml` (ver "Problemas comunes").
 Para bajar todo: `docker compose down`.
+
+En este modo todas las variables salen del `.env` de DevOps:
+
+- Las `VITE_*` van ahí. El `.env.local` del frontend se ignora para ellas:
+  compose las define (vacías si no las completás) y Vite prioriza las del
+  proceso sobre los archivos.
+- El backend sigue leyendo su propio `.env` (montado con el código) para lo
+  que compose no define, como `BREVO_API_KEY` y `FROM_EMAIL`. Lo que compose
+  sí define (`DB_*`, `JWT_*`, `MERCADOPAGO_ACCESS_TOKEN`, `URL_*`) gana sobre
+  ese archivo.
 
 > **Por qué el Dockerfile está en `docker/` de este repo y no en los
 > sub-repos:** es solo de desarrollo. Un `Dockerfile` en la raíz del backend
@@ -151,9 +167,24 @@ GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
 - **Dependencias desactualizadas en Docker:** tras un cambio de
   `pnpm-lock.yaml`, el `node_modules` del contenedor queda viejo. Rebuild y
   volúmenes anónimos nuevos: `docker compose up --build -V`.
+- **Volúmenes de `node_modules` acumulados:** cada `-V` o recreación deja
+  volúmenes anónimos huérfanos (`docker volume ls`). `docker compose down -v`
+  los borra pero **también borra la DB**; para conservarla, bajá con
+  `docker compose down` y subí con `-V`, o limpiá con `docker volume prune`
+  revisando antes qué lista (borra todo volumen sin contenedor, de cualquier
+  proyecto).
+- **Hot reload del backend no reacciona en Windows:** con Docker Desktop y el
+  código en el disco de Windows (NTFS), los cambios no llegan al contenedor
+  como eventos y `tsx watch` no reinicia. Cloná los repos dentro del sistema
+  de archivos de WSL (`\\wsl$\...`, por ejemplo `~/MyRacing-DevOps`).
 - **Sub-repos como carpetas hermanas:** si clonaste `MyRacing-Backend` y
-  `MyRacing-Frontend` al lado de `MyRacing-DevOps` (no adentro), descomentá
-  `BACKEND_DIR` y `FRONTEND_DIR` en el `.env` de DevOps.
+  `MyRacing-Frontend` al lado de `MyRacing-DevOps` (no adentro), la opción B
+  falla con
+  `failed to get build context app: stat .../MyRacing-Backend: no such file or directory`.
+  Descomentá `BACKEND_DIR` y `FRONTEND_DIR` en el `.env` de DevOps.
+- **Credenciales de la DB en el modo A:** `compose.dev.yaml` también lee el
+  `.env` de DevOps. Si cambiás `DB_USER`/`DB_PASSWORD`/`DB_NAME` ahí, tienen
+  que coincidir con los del `.env` del backend.
 - **`docker compose down` pide variables:** sin `-f`, compose lee
   `compose.yaml` y exige el `.env` de DevOps. En el modo A usá siempre
   `-f compose.dev.yaml`.
