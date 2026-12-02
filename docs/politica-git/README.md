@@ -26,6 +26,23 @@ release: PR develop ──► main  (+ tag vX.Y.Z)  ──►  (CI ✓) ──�
 3. Abrir PR a `develop`. El pipeline de CI (lint, build, tests) **debe pasar** para mergear.
 4. Para un release: PR `develop` → `main` y crear tag de release.
 
+## Tablero Kanban
+
+Las issues de los repos se siguen en el tablero **MyRacing** de GitHub
+Projects. Además de actualizar la issue, cada integrante mueve su tarjeta
+cuando cambia de estado:
+
+| Columna | Cuándo |
+| ------- | ------ |
+| **Backlog** | Sin priorizar, o bloqueada (etiqueta `bloqueada` + comentario `Bloqueada por #N`). |
+| **Ready** | Lista para tomar, sin bloqueos. |
+| **In progress** | Al empezar a trabajarla, o cuando la revisión deja correcciones pendientes. |
+| **In review** | Al terminar y abrir la PR contra `develop` (en DevOps, contra `main`). |
+| **Done** | Al mergearse la PR. Cerrar la issue a mano: contra `develop` no se cierra sola. |
+
+Al mergear una issue que bloquea a otras, sacarles la etiqueta `bloqueada` a
+las que quedan libres y pasarlas a **Ready**.
+
 ## CI/CD
 
 - Cada sub-repo tiene `.github/workflows/ci.yml` y `.github/workflows/deploy.yml`.

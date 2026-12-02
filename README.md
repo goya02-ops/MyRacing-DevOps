@@ -179,5 +179,8 @@ Cada sub-repo sigue **Gitflow simplificado** (ver `docs/politica-git/`):
 - `feature/<tema>` → PR a `develop` (trabajo sin issue: `chore/<tema>`).
 - Este repo (DevOps) solo tiene `main`: sus PRs van directo contra `main`.
 - Release: PR `develop` → `main` (+ tag).
+- Cada issue se mueve en el tablero Kanban **MyRacing** de GitHub Projects;
+  al terminar y abrir la PR, a **In review** (flujo completo en
+  `docs/politica-git/`).
 
 El seguimiento del equipo se registra en `docs/minutas/`.
