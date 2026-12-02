@@ -13,7 +13,11 @@ propio ciclo de vida (ramas, CI/CD, deploy):
 MyRacing-DevOps/                  ← este repo (orquestación y docs)
 ├── AGENTS.md                     # Metodología, gates y convenciones (fuente de verdad)
 ├── CLAUDE.md                     # Diferencias para Claude Code (importa AGENTS.md)
-├── compose.dev.yaml              # Opcional: solo MySQL 8 para desarrollo
+├── compose.dev.yaml              # Solo MySQL 8 para desarrollo (opción A)
+├── compose.yaml                  # Stack completo en Docker (opción B, incluye compose.dev.yaml)
+├── .env.example                  # Variables de la opción B (copiar a .env)
+├── docker/dev.Dockerfile         # Imagen de desarrollo (backend y frontend)
+├── scripts/verificar-stack.sh    # Verifica que el stack levantado responde
 ├── opencode.json / .mcp.json     # MCPs del equipo (OpenCode / Claude Code), sin secretos
 ├── docs/
 │   ├── enunciado.md              # Consigna del trabajo práctico
@@ -33,57 +37,157 @@ desde su propio repositorio en GitHub.
 
 ## Requisitos Previos
 
-- **Node.js 22** (la versión que fija la CI de ambos sub-repos).
-- **pnpm 12** vía Corepack: `corepack enable`. Cada sub-repo fija la versión
-  exacta en `packageManager` (`package.json`) y Corepack la resuelve sola.
-- **MySQL 8** accesible (nativo, cloud o vía Docker opcional, ver abajo)
+- **Node.js 22** (solo opción A; la versión que fija la CI de ambos sub-repos).
+- **pnpm 12** (solo opción A) vía Corepack: `corepack enable`. Cada sub-repo
+  fija la versión exacta en `packageManager` (`package.json`) y Corepack la
+  resuelve sola.
+- **Docker** con Compose v2.20 o superior (usa `include`): para todo el stack
+  en la opción B y para la DB en la opción A. Si preferís MySQL 8 nativo, ver
+  "MySQL sin Docker" más abajo.
+- **bash y curl** para `scripts/verificar-stack.sh` (en Windows, Git Bash o
+  WSL).
 
 ---
 
-## Desarrollo Local (sin Docker — recomendado)
+## Formas de levantar el proyecto
 
-### 1. Base de datos
+| | (A) Local por consola | (B) Todo en Docker |
+| --- | --- | --- |
+| Qué corre en Docker | Solo MySQL | MySQL + backend + frontend |
+| Cuándo usarla | Iterar a diario: debugger, tests, lint | Probar el stack completo sin instalar Node/pnpm, o reproducir un problema de entorno |
+| Hot reload | Sí (`tsx watch` / Vite) | Sí, por bind mount del código |
+| Variables | `.env` de cada sub-repo | `.env` de DevOps |
 
-El backend necesita un MySQL 8 con una base `myracing`. Opciones:
+Las dos usan los mismos puertos (**3000** backend, **5173** frontend,
+**3307** MySQL): no pueden correr a la vez. Antes de cambiar de modo, bajá el
+otro.
 
-- **MySQL nativo/cloud**: creá la base y el usuario una única vez:
-  ```sql
-  CREATE DATABASE myracing;
-  CREATE USER 'admin'@'localhost' IDENTIFIED BY 'MiR@cing_2025!';
-  GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
-  ```
-- **Docker opcional** (solo para la DB): `docker compose -f compose.dev.yaml up -d`
-
-> Las tablas se crean automáticamente al arrancar el backend (MikroORM
-> sincroniza el esquema en desarrollo).
-
-### 2. Configurar variables de entorno
+### (A) Local por consola (recomendada para iterar)
 
 ```bash
+# 1. Base de datos (solo MySQL, puerto 3307)
+docker compose -f compose.dev.yaml up -d
+
+# 2. Variables de entorno (completar JWT_* y MERCADOPAGO_ACCESS_TOKEN)
 cp MyRacing-Backend/.env.example MyRacing-Backend/.env
-cp MyRacing-Frontend/.env.example MyRacing-Frontend/.env.local   # VITE_API_BASE_URL, VITE_MP_PUBLIC_KEY
+cp MyRacing-Frontend/.env.example MyRacing-Frontend/.env.local
+
+# 3. Dependencias
+(cd MyRacing-Backend && pnpm install)
+(cd MyRacing-Frontend && pnpm install)
+
+# 4. Ejecutar, cada uno en su terminal
+cd MyRacing-Backend && pnpm dev     # tsx con hot reload, :3000
+cd MyRacing-Frontend && pnpm dev    # Vite, :5173
 ```
 
-### 3. Instalar dependencias
+Si los sub-repos son carpetas hermanas de `MyRacing-DevOps` (no están
+adentro), usá `../MyRacing-Backend` y `../MyRacing-Frontend` en los comandos.
+
+Para bajar la DB: `docker compose -f compose.dev.yaml down`.
+
+### (B) Todo en Docker
 
 ```bash
-cd MyRacing-Backend && pnpm install
-cd ../MyRacing-Frontend && pnpm install
+cp .env.example .env    # completar JWT_* y MERCADOPAGO_ACCESS_TOKEN
+docker compose up --build
 ```
 
-### 4. Ejecutar
+El código de cada sub-repo se monta en el contenedor, así que los cambios se
+recargan solos (no hace falta rebuild por cada cambio). Solo hay que volver a
+buildear si cambia el `pnpm-lock.yaml` (ver "Problemas comunes").
+Para bajar todo: `docker compose down`.
+
+En este modo todas las variables salen del `.env` de DevOps:
+
+- Las `VITE_*` van ahí. El `.env.local` del frontend se ignora para ellas:
+  compose las define (vacías si no las completás) y Vite prioriza las del
+  proceso sobre los archivos.
+- El backend sigue leyendo su propio `.env` (montado con el código) para lo
+  que compose no define, como `BREVO_API_KEY` y `FROM_EMAIL`. Lo que compose
+  sí define (`DB_*`, `JWT_*`, `MERCADOPAGO_ACCESS_TOKEN`, `URL_*`) gana sobre
+  ese archivo.
+
+> **Por qué el Dockerfile está en `docker/` de este repo y no en los
+> sub-repos:** es solo de desarrollo. Un `Dockerfile` en la raíz del backend
+> haría que Railway lo use para el deploy en lugar del buildpack, y SonarCloud
+> lo analizaría dentro del Quality Gate de cada repo.
+
+### Verificar que el stack responde
+
+Con cualquiera de los dos modos levantado:
 
 ```bash
-# Terminal 1 - Backend (tsx con hot reload)
-cd MyRacing-Backend && pnpm dev
-
-# Terminal 2 - Frontend (Vite)
-cd MyRacing-Frontend && pnpm dev
+scripts/verificar-stack.sh
 ```
+
+Chequea el login real en la DB, que el backend lea la DB
+(`GET /api/combinations/races` → 200) y que el frontend sirva la SPA. Si algo
+falla, dice qué y sale con código distinto de 0.
 
 **Acceso:**
 - Frontend: http://localhost:5173
 - Backend: http://localhost:3000
+
+> Las tablas se crean automáticamente al arrancar el backend (MikroORM
+> sincroniza el esquema en desarrollo).
+
+### MySQL sin Docker
+
+Con MySQL 8 nativo o en la nube, creá la base y el usuario una única vez y
+ajustá `DB_PORT` (normalmente 3306) en `MyRacing-Backend/.env`:
+
+```sql
+CREATE DATABASE myracing;
+CREATE USER 'admin'@'localhost' IDENTIFIED BY 'MiR@cing_2025!';
+GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
+```
+
+### Problemas comunes
+
+- **Clon viejo:** si algo no levanta o faltan scripts, revisá que los
+  sub-repos estén en `develop` y actualizados:
+  `git -C MyRacing-Backend switch develop && git -C MyRacing-Backend pull`
+  (ídem frontend). `main` va muy atrás de `develop`.
+- **La DB rechaza la contraseña / el contenedor nunca queda healthy:** el
+  volumen guarda las credenciales con que se creó la primera vez. Si cambiaste
+  `DB_*` o venís de una versión vieja, recrealo con `docker compose down -v`
+  (`docker compose -f compose.dev.yaml down -v` en el modo A; **borra los
+  datos de la DB**) y volvé a levantar.
+- **Falta `MERCADOPAGO_ACCESS_TOKEN`:** el backend no arranca sin él (en
+  Docker, compose corta antes con un aviso). Exportalo en tu shell o ponelo en
+  el `.env` que corresponda con el token de tu cuenta de **prueba**; con un
+  valor de relleno levanta, pero los pagos fallan. Ver
+  [`docs/variables-entorno/mercadopago.md`](docs/variables-entorno/mercadopago.md).
+- **Puerto o contenedor ocupado:** `container name "/myracing_mysql" is already
+  in use` o `port is already allocated` (3000, 3307, 5173) indican que el otro
+  modo, o un stack anterior, sigue levantado. Bajalo (`docker ps` para verlo,
+  `docker compose down` o `docker compose -f compose.dev.yaml down`) o cortá
+  los `pnpm dev` que estén corriendo.
+- **Dependencias desactualizadas en Docker:** tras un cambio de
+  `pnpm-lock.yaml`, el `node_modules` del contenedor queda viejo. Rebuild y
+  volúmenes anónimos nuevos: `docker compose up --build -V`.
+- **Volúmenes de `node_modules` acumulados:** cada `-V` o recreación deja
+  volúmenes anónimos huérfanos (`docker volume ls`). `docker compose down -v`
+  los borra pero **también borra la DB**; para conservarla, bajá con
+  `docker compose down` y subí con `-V`, o limpiá con `docker volume prune`
+  revisando antes qué lista (borra todo volumen sin contenedor, de cualquier
+  proyecto).
+- **Hot reload del backend no reacciona en Windows:** con Docker Desktop y el
+  código en el disco de Windows (NTFS), los cambios no llegan al contenedor
+  como eventos y `tsx watch` no reinicia. Cloná los repos dentro del sistema
+  de archivos de WSL (`\\wsl$\...`, por ejemplo `~/MyRacing-DevOps`).
+- **Sub-repos como carpetas hermanas:** si clonaste `MyRacing-Backend` y
+  `MyRacing-Frontend` al lado de `MyRacing-DevOps` (no adentro), la opción B
+  falla con
+  `failed to get build context app: stat .../MyRacing-Backend: no such file or directory`.
+  Descomentá `BACKEND_DIR` y `FRONTEND_DIR` en el `.env` de DevOps.
+- **Credenciales de la DB en el modo A:** `compose.dev.yaml` también lee el
+  `.env` de DevOps. Si cambiás `DB_USER`/`DB_PASSWORD`/`DB_NAME` ahí, tienen
+  que coincidir con los del `.env` del backend.
+- **`docker compose down` pide variables:** sin `-f`, compose lee
+  `compose.yaml` y exige el `.env` de DevOps. En el modo A usá siempre
+  `-f compose.dev.yaml`.
 
 ---
 
@@ -126,8 +230,8 @@ pnpm test:e2e       # E2E (Playwright, necesita backend + MySQL)
   post-merge.
 - **Deploy del backend**: workflow `Deploy` a **Railway** (`railway up`), que
   corre solo si el CI de `main` pasó y aborta si el Quality Gate no está OK.
-- **Docker NO es requisito**: el contenedor de MySQL (`compose.dev.yaml`) es
-  solo una comodidad opcional para desarrollo.
+- **Docker es solo para desarrollo**: el deploy no usa
+  `docker/dev.Dockerfile` (backend por buildpack en Railway, frontend en Vercel).
 
 ---
 
