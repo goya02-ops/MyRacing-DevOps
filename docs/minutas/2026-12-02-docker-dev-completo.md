@@ -1,5 +1,7 @@
 ## 2026-12-02 — Docker vuelve como opción de desarrollo completa
 
+**Asistentes:** santi (sesión de puesta al día del entorno de desarrollo)
+
 **Objetivo:** que cualquiera del equipo pueda levantar el stack entero sin
 instalar Node/pnpm, sin perder el flujo local por consola.
 
