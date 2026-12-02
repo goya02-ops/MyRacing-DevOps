@@ -9,8 +9,8 @@ instalar Node/pnpm, sin perder el flujo local por consola.
    con hot reload por bind mount). El modo local (`compose.dev.yaml` +
    `pnpm dev`) sigue siendo el recomendado para iterar.
 2. **El deploy no cambia:** backend por buildpack en Railway, frontend en
-   Vercel. Los Dockerfiles son solo de desarrollo y viven en `docker/` de
-   DevOps; en la raíz del backend Railway los usaría en vez del buildpack.
+   Vercel. El Dockerfile es solo de desarrollo y vive en `docker/` de
+   DevOps; en la raíz del backend Railway lo usaría en vez del buildpack.
 3. **Sin secretos en el YAML:** todo sale del `.env` de DevOps
    (`.env.example` como plantilla). El token de prueba de Mercado Pago que
    tenía el compose viejo no vuelve.

@@ -16,7 +16,7 @@ MyRacing-DevOps/                  ← este repo (orquestación y docs)
 ├── compose.dev.yaml              # Solo MySQL 8 para desarrollo (opción A)
 ├── compose.yaml                  # Stack completo en Docker (opción B, incluye compose.dev.yaml)
 ├── .env.example                  # Variables de la opción B (copiar a .env)
-├── docker/                       # Dockerfiles de desarrollo de backend y frontend
+├── docker/dev.Dockerfile         # Imagen de desarrollo (backend y frontend)
 ├── scripts/verificar-stack.sh    # Verifica que el stack levantado responde
 ├── opencode.json / .mcp.json     # MCPs del equipo (OpenCode / Claude Code), sin secretos
 ├── docs/
@@ -92,8 +92,8 @@ recargan solos (no hace falta rebuild por cada cambio). Solo hay que volver a
 buildear si cambia el `pnpm-lock.yaml` (ver "Problemas comunes").
 Para bajar todo: `docker compose down`.
 
-> **Por qué los Dockerfiles están en `docker/` de este repo y no en los
-> sub-repos:** son solo de desarrollo. Un `Dockerfile` en la raíz del backend
+> **Por qué el Dockerfile está en `docker/` de este repo y no en los
+> sub-repos:** es solo de desarrollo. Un `Dockerfile` en la raíz del backend
 > haría que Railway lo use para el deploy en lugar del buildpack, y SonarCloud
 > lo analizaría dentro del Quality Gate de cada repo.
 
@@ -199,8 +199,8 @@ pnpm test:e2e       # E2E (Playwright, necesita backend + MySQL)
   post-merge.
 - **Deploy del backend**: workflow `Deploy` a **Railway** (`railway up`), que
   corre solo si el CI de `main` pasó y aborta si el Quality Gate no está OK.
-- **Docker es solo para desarrollo**: el deploy no usa los Dockerfiles de
-  `docker/` (backend por buildpack en Railway, frontend en Vercel).
+- **Docker es solo para desarrollo**: el deploy no usa
+  `docker/dev.Dockerfile` (backend por buildpack en Railway, frontend en Vercel).
 
 ---
 

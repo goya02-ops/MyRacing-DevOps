@@ -25,7 +25,7 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
   local por consola (`compose.dev.yaml` solo MySQL + `pnpm dev` en cada
   sub-repo) o todo en Docker (`docker compose up --build` con `.env` de DevOps,
   ver `.env.example`). `scripts/verificar-stack.sh` valida cualquiera.
-- Los Dockerfiles de dev viven en `docker/` de DevOps. **Nunca** poner un
+- El Dockerfile de dev vive en `docker/dev.Dockerfile` de DevOps. **Nunca** poner un
   `Dockerfile` en la raíz de un sub-repo: Railway lo autodetecta y lo usa
   para el deploy en vez del buildpack.
 - Dev MySQL 8: `docker compose -f compose.dev.yaml up -d` → puerto **3307**

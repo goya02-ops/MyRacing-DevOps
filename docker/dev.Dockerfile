@@ -1,5 +1,6 @@
-# Imagen de desarrollo del backend. El código entra por bind mount (ver
-# compose.yaml); acá solo se instalan las dependencias para cachearlas.
+# Imagen de desarrollo común a backend y frontend. El código entra por bind
+# mount (ver compose.yaml); acá solo se instalan las dependencias para
+# cachearlas. El puerto lo publica compose.
 FROM node:22-alpine
 
 WORKDIR /app
@@ -13,5 +14,4 @@ RUN corepack enable
 COPY --from=app package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-EXPOSE 3000
 CMD ["pnpm", "dev"]

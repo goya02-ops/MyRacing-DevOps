@@ -13,7 +13,7 @@ services:
       # hermanas. BuildKit solo transfiere de `app` los archivos que copia el
       # Dockerfile, por eso no hace falta .dockerignore.
       context: docker
-      dockerfile: backend.Dockerfile
+      dockerfile: dev.Dockerfile
       additional_contexts:
         app: ${BACKEND_DIR:-./MyRacing-Backend}
     ports:
@@ -46,7 +46,7 @@ services:
   frontend:
     build:
       context: docker
-      dockerfile: frontend.Dockerfile
+      dockerfile: dev.Dockerfile
       additional_contexts:
         app: ${FRONTEND_DIR:-./MyRacing-Frontend}
     ports:
