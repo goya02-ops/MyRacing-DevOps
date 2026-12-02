@@ -54,6 +54,11 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 - Cada issue de GitHub = una tarea chica (1-4 hs), asignada a un integrante.
 - Rama por issue: `feature/<id-tema>` → PR a `develop` → PR a `main` (+tag).
   Trabajo sin issue (docs, setup, tooling): `chore/<tema>` → PR a `develop`.
+- Tablero Kanban **MyRacing** (GitHub Projects): cada issue se mueve
+  Backlog → Ready → In progress → **In review** (al abrir la PR) → Done (al
+  mergear; la issue se cierra a mano). Bloqueadas quedan en Backlog con
+  `bloqueada`; al desbloquearlas, sacar la etiqueta y pasarlas a Ready.
+  Detalle en `docs/politica-git/`.
 - CI/CD **automático, sin aprobación humana** (branch protection sin
   reviewers: los gates deciden).
 - **Gates en `develop`**: solo que pasen los tests
