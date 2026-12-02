@@ -135,6 +135,13 @@ verificar_frontend() {
   fi
 }
 
+# Sin curl los checks de backend y frontend fallarían recién al vencer el
+# deadline, con una pista engañosa: se corta antes.
+if ! command -v curl > /dev/null 2>&1; then
+  echo "Falta 'curl': instalalo para verificar backend y frontend (en Windows, usá Git Bash o WSL)." >&2
+  exit 1
+fi
+
 echo "Verificando stack MyRacing (espera máx. ${VERIFICAR_TIMEOUT}s)..."
 verificar_db
 verificar_backend
