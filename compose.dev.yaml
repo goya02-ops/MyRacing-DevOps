@@ -1,12 +1,16 @@
+# Solo MySQL 8 para desarrollo (modo local: backend y frontend corren con
+# `pnpm dev` en el host). compose.yaml lo incluye para el modo Docker completo.
+# Credenciales desde .env de DevOps; los defaults son los de desarrollo
+# documentados, para que este modo funcione sin crear ningún .env acá.
 services:
   mysql:
     image: mysql:8.0
     container_name: myracing_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root_password_segura
-      MYSQL_DATABASE: myracing
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: MiR@cing_2025!
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_segura}
+      MYSQL_DATABASE: ${DB_NAME:-myracing}
+      MYSQL_USER: ${DB_USER:-admin}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-MiR@cing_2025!}
     ports:
       - "3307:3306"
     volumes:
@@ -14,10 +18,14 @@ services:
     networks:
       - myracing-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "admin", "-pMiR@cing_2025!"]
+      # Login real del usuario de la app: `mysqladmin ping` da OK aunque la
+      # contraseña no coincida con la del volumen. `$$` lee el env del
+      # contenedor en vez de interpolar en compose.
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" -e 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
 
 volumes:
   db_data:
