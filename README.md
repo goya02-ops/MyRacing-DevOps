@@ -105,8 +105,8 @@ En este modo todas las variables salen del `.env` de DevOps:
   proceso sobre los archivos.
 - El backend sigue leyendo su propio `.env` (montado con el código) para lo
   que compose no define, como `BREVO_API_KEY` y `FROM_EMAIL`. Lo que compose
-  sí define (`DB_*`, `JWT_*`, `MERCADOPAGO_ACCESS_TOKEN`, `URL_*`) gana sobre
-  ese archivo.
+  sí define (`DB_*`, `JWT_*`, `MERCADOPAGO_ACCESS_TOKEN`, `URL_*`,
+  `SEED_ADMIN_*`) gana sobre ese archivo.
 
 > **Por qué el Dockerfile está en `docker/` de este repo y no en los
 > sub-repos:** es solo de desarrollo. Un `Dockerfile` en la raíz del backend
@@ -255,6 +255,14 @@ Ver `MyRacing-Backend/.env.example` y, para el flujo de pagos,
 | `URL_BACKEND`        | URL backend              | `http://localhost:3000` |
 | `MERCADOPAGO_ACCESS_TOKEN` | Access Token de MP (privado) | -               |
 | `URL_WEBHOOK_MP`     | Webhook de Mercado Pago  | `http://localhost:3000/api/payment/wh-mp` |
+| `SEED_ADMIN_EMAIL`   | Email del admin inicial (opcional) | -           |
+| `SEED_ADMIN_PASSWORD` | Contraseña del admin inicial (opcional, mín. 8) | - |
+
+El registro público siempre crea usuarios `common`. Para tener un admin,
+definí `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`: al arrancar, el backend crea
+ese usuario como admin si no existe (si ya existe no lo toca). Si falta una de
+las dos o la contraseña tiene menos de 8 caracteres, el backend no arranca y
+muestra el error.
 
 ---
 
