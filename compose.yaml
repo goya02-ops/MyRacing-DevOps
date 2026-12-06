@@ -37,6 +37,10 @@ services:
       URL_FRONTEND: http://localhost:5173
       URL_BACKEND: http://localhost:3000
       URL_WEBHOOK_MP: http://localhost:3000/api/payment/wh-mp
+      # Admin inicial opcional: con las dos definidas, el backend lo crea al
+      # arrancar si no existe. Vacías no hace nada.
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
     networks:
       - myracing-network
     depends_on:
