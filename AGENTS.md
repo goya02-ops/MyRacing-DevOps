@@ -131,7 +131,8 @@ Detalle y configuración de branch protection en `docs/politica-git/`.
 - **Aprobaciones** de integrantes distintos del autor (cualquiera de los 4
   puede aprobar, sin revisor asignado):
   - `develop`: 1 aprobación.
-  - `main`: 2 aprobaciones, también en DevOps (su única rama).
+  - `main`: 2 aprobaciones.
+  - `main` de DevOps (su rama de trabajo): 1 aprobación.
 - Sin bypass para administradores. Las aprobaciones se descartan cuando
   llegan commits nuevos al PR.
 - **Merge manual**: cualquier integrante aprieta el botón cuando están las

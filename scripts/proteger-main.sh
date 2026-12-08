@@ -2,7 +2,7 @@
 # Protección de ramas decidida el 2026-12-08 (docs/politica-git/README.md):
 # - Backend y Frontend: `main` con 2 aprobaciones y `develop` con 1, siempre
 #   de integrantes distintos del autor.
-# - DevOps: `main` (su única rama) también con 2 aprobaciones.
+# - DevOps: `main` (su única rama de trabajo) con 1 aprobación.
 # En todas: sin bypass de administradores, las aprobaciones se descartan con
 # commits nuevos, sin force push ni borrado, y se conservan los checks
 # obligatorios que ya tiene la rama. En los 3 repos: auto-merge desactivado y
@@ -11,6 +11,7 @@
 # de protección está bloqueada). Uso: bash scripts/proteger-main.sh
 set -euo pipefail
 OWNER=goya02-ops
+DEVOPS_APROBACIONES=1
 
 # Lista, una por línea, los checks obligatorios actuales de la rama (vacío si no tiene).
 checks_actuales() {
@@ -46,7 +47,7 @@ for repo in MyRacing-Backend MyRacing-Frontend; do
   proteger "$repo" main 2
   proteger "$repo" develop 1
 done
-proteger MyRacing-DevOps main 2
+proteger MyRacing-DevOps main "$DEVOPS_APROBACIONES"
 
 for repo in MyRacing-DevOps MyRacing-Backend MyRacing-Frontend; do
   gh api -X PATCH "repos/$OWNER/$repo" -F delete_branch_on_merge=true -F allow_auto_merge=false \
