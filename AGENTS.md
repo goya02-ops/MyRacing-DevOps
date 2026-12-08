@@ -131,8 +131,8 @@ MyRacing/
   check `SonarCloud Code Analysis` y job **`Quality Gate (proyecto)`**
   (QG del proyecto completo vía API, no solo el diff del PR).
 - **Revisión humana en `main`**: además de los gates, la PR necesita la
-  aprobación de un integrante distinto del autor. El `juez` complementa esa
-  revisión, no la reemplaza. Configuración de branch protection: ver
+  aprobación de un integrante distinto del autor (los admins pueden saltearla
+  solo en emergencias). El `juez` complementa esa revisión, no la reemplaza. Configuración de branch protection: ver
   `docs/politica-git/`.
 - **Deploy**: frontend en Vercel (auto al mergear a `main`); backend vía
   workflow `Deploy` a Railway (con guard de QG propio). Sin gates verdes y

@@ -77,11 +77,11 @@ Qué quedó hecho, por fase:
    como admin). Mantiene los checks obligatorios actuales, pasa las
    aprobaciones a 1, desactiva `enforce_admins`, protege `main` de DevOps y
    activa el borrado automático de ramas en los 3 repos.
-5. **Verificar los permisos de MCP**: los nombres de herramientas de
+4. **Verificar los permisos de MCP**: los nombres de herramientas de
    `railway` y `vercel` en `.claude/settings.json` salen de los servers
    remotos actuales. Con `/mcp` (Claude Code) o `/mcps` (OpenCode),
    confirmar que borrar algo queda denegado.
-6. **Crear issues** para lo que la propuesta pide y es código:
+5. **Crear issues** para lo que la propuesta pide y es código:
    - Backend y Frontend: tests de integración que validen las respuestas
      contra `docs/contratos/openapi.yaml` (nivel completo).
    - DevOps: detallar en el contrato el shape de `data` por entidad y los

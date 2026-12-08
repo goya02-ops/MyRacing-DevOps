@@ -78,9 +78,12 @@ las que quedan libres y pasarlas a **Ready**.
 | Rama | Regla |
 | ---- | ----- |
 | `develop` | Sin push directo. Checks de CI obligatorios. Sin aprobación requerida: los gates deciden. |
-| `main` | Sin push directo. Checks de CI, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` obligatorios. **1 aprobación** de un integrante distinto del autor. |
+| `main` | Sin push directo. Checks de CI, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` obligatorios. **1 aprobación** de un integrante distinto del autor, con bypass para administradores (solo emergencias). |
 
-Configuración en GitHub (Settings → Branches o Rulesets de cada repo, para
-`main`): *Require a pull request before merging* con *Required approvals = 1*,
-*Require status checks to pass* con los jobs de CI, y *Automatically delete
-head branches* activado en Settings → General.
+El bypass existe porque las PRs de las sesiones salen con la cuenta de
+quien las pide y GitHub no permite aprobar una PR propia: sin bypass, un
+compañero ausente bloquearía un release. Lo normal es esperar la aprobación.
+
+`scripts/proteger-main.sh` aplica esta configuración en los 3 repos
+(aprobaciones = 1, `enforce_admins` desactivado, checks actuales intactos) y
+activa *Automatically delete head branches*.
