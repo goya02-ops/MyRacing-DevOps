@@ -310,7 +310,7 @@ Gitflow simplificado (detalle en `docs/politica-git/` y en `AGENTS.md`):
 - `main` = releases (defensa); `develop` = rama de trabajo de Backend y Frontend.
 - Issue: `feature/<id>-<tema>` → PR a `develop`. Trabajo sin issue: `chore/<tema>`.
 - Este repo (DevOps) solo tiene `main`: sus PRs van directo contra `main`.
-- PR a `develop`: 1 aprobación de otro integrante. Release: PR `develop` →
+- PR a `develop`: checks en verde, sin aprobación de un compañero. Release: PR `develop` →
   `main` (+ tag), con 2 aprobaciones de integrantes distintos del autor.
 - Cada issue se mueve en el tablero Kanban **MyRacing** de GitHub Projects.
 
