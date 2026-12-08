@@ -265,6 +265,8 @@ nota se borra al cerrar el issue destino.
 
 ## Producto y diseño
 
+- Contraseñas de usuario: **8 caracteres como mínimo**, validado en backend
+  y frontend (registro, alta/edición de usuarios y reset).
 - `PRODUCT.md` (raíz del frontend) es un artefacto compartido commiteado:
   sale de `/impeccable init` y lo lee cada comando de diseño.
 - `DESIGN.md` **todavía no existe** (pendiente): se crea en la raíz del
