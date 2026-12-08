@@ -9,29 +9,44 @@ trabajo práctico.
 El proyecto está dividido en **3 repositorios Git separados**, cada uno con su
 propio ciclo de vida (ramas, CI/CD, deploy):
 
+Los tres repos se clonan como **carpetas hermanas** dentro de una carpeta
+padre `MyRacing/`. Cada uno tiene su propio `.git` y ninguno contiene a otro:
+
 ```
-MyRacing-DevOps/                  ← este repo (orquestación y docs)
-├── AGENTS.md                     # Metodología, gates y convenciones (fuente de verdad)
-├── CLAUDE.md                     # Diferencias para Claude Code (importa AGENTS.md)
-├── compose.dev.yaml              # Solo MySQL 8 para desarrollo (opción A)
-├── compose.yaml                  # Stack completo en Docker (opción B, incluye compose.dev.yaml)
-├── .env.example                  # Variables de la opción B (copiar a .env)
-├── docker/dev.Dockerfile         # Imagen de desarrollo (backend y frontend)
-├── scripts/verificar-stack.sh    # Verifica que el stack levantado responde
-├── opencode.json / .mcp.json     # MCPs del equipo (OpenCode / Claude Code), sin secretos
-├── docs/
-│   ├── enunciado.md              # Consigna del trabajo práctico
-│   ├── variables-entorno/        # Variables de entorno (Mercado Pago)
-│   └── diagramas/  minutas/  politica-git/
-├── README.md
-├── MyRacing-Backend/             → goya02-ops/MyRacing-Backend (clon local, NO versionado acá)
+MyRacing/
+├── MyRacing-DevOps/              ← este repo (orquestación y docs)
+│   ├── AGENTS.md                 # Metodología, gates y convenciones (fuente única)
+│   ├── CLAUDE.md                 # Lo propio de Claude Code (importa AGENTS.md)
+│   ├── compose.dev.yaml          # Solo MySQL 8 para desarrollo (opción A)
+│   ├── compose.yaml              # Stack completo en Docker (opción B, incluye compose.dev.yaml)
+│   ├── .env.example              # Variables de los dos modos (copiar como .env)
+│   ├── docker/dev.Dockerfile     # Imagen de desarrollo (backend y frontend)
+│   ├── scripts/verificar-stack.sh # Verifica que el stack levantado responde
+│   ├── opencode.json / .mcp.json # MCPs del equipo (OpenCode / Claude Code), sin secretos
+│   ├── .claude/settings.json     # Permisos compartidos (MCP de deploy restringidos)
+│   └── docs/
+│       ├── enunciado.md          # Consigna del trabajo práctico
+│       ├── contratos/            # Contrato OpenAPI entre front y back
+│       ├── traspasos/            # Notas entre sesiones de trabajo
+│       ├── propuesta-flujo-trabajo.md  # Decisión del flujo de trabajo vigente
+│       ├── variables-entorno/    # Variables de entorno (Mercado Pago)
+│       └── diagramas/  minutas/  politica-git/
+├── MyRacing-Backend/             → goya02-ops/MyRacing-Backend
 │   Express 5 + TypeScript + MikroORM + MySQL
-└── MyRacing-Frontend/            → goya02-ops/MyRacing-Frontend (clon local, NO versionado acá)
+└── MyRacing-Frontend/            → goya02-ops/MyRacing-Frontend
     React 19 + Vite + TypeScript + Tailwind/Tremor
 ```
 
-Los sub-proyectos **no se versionan en este repo**: cada uno vive y se despliega
-desde su propio repositorio en GitHub.
+```bash
+mkdir MyRacing && cd MyRacing
+git clone https://github.com/goya02-ops/MyRacing-DevOps.git
+git clone -b develop https://github.com/goya02-ops/MyRacing-Backend.git
+git clone -b develop https://github.com/goya02-ops/MyRacing-Frontend.git
+```
+
+Cada repo vive y se despliega desde su propio repositorio en GitHub. Los
+worktrees para trabajar dos issues en paralelo van en
+`MyRacing-DevOps/.worktrees/` (ignorado por git).
 
 ---
 
@@ -65,31 +80,33 @@ otro.
 ### (A) Local por consola (recomendada para iterar)
 
 ```bash
-# 1. Base de datos (solo MySQL, puerto 3307)
+# 1. Base de datos (solo MySQL, puerto 3307). Completar DB_PASSWORD y
+#    MYSQL_ROOT_PASSWORD en el .env de DevOps antes de levantarla.
+cp .env.example .env
 docker compose -f compose.dev.yaml up -d
 
-# 2. Variables de entorno (completar JWT_* y MERCADOPAGO_ACCESS_TOKEN)
-cp MyRacing-Backend/.env.example MyRacing-Backend/.env
-cp MyRacing-Frontend/.env.example MyRacing-Frontend/.env.local
+# 2. Variables de entorno (completar DB_PASSWORD igual que en DevOps,
+#    JWT_* y MERCADOPAGO_ACCESS_TOKEN)
+cp ../MyRacing-Backend/.env.example ../MyRacing-Backend/.env
+cp ../MyRacing-Frontend/.env.example ../MyRacing-Frontend/.env.local
 
 # 3. Dependencias
-(cd MyRacing-Backend && pnpm install)
-(cd MyRacing-Frontend && pnpm install)
+(cd ../MyRacing-Backend && pnpm install)
+(cd ../MyRacing-Frontend && pnpm install)
 
 # 4. Ejecutar, cada uno en su terminal
-cd MyRacing-Backend && pnpm dev     # tsx con hot reload, :3000
-cd MyRacing-Frontend && pnpm dev    # Vite, :5173
+cd ../MyRacing-Backend && pnpm dev     # tsx con hot reload, :3000
+cd ../MyRacing-Frontend && pnpm dev    # Vite, :5173
 ```
 
-Si los sub-repos son carpetas hermanas de `MyRacing-DevOps` (no están
-adentro), usá `../MyRacing-Backend` y `../MyRacing-Frontend` en los comandos.
+Los comandos se corren desde `MyRacing-DevOps/`.
 
 Para bajar la DB: `docker compose -f compose.dev.yaml down`.
 
 ### (B) Todo en Docker
 
 ```bash
-cp .env.example .env    # completar JWT_* y MERCADOPAGO_ACCESS_TOKEN
+cp .env.example .env    # completar DB_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_* y MERCADOPAGO_ACCESS_TOKEN
 docker compose up --build
 ```
 
@@ -135,11 +152,11 @@ falla, dice qué y sale con código distinto de 0.
 ### MySQL sin Docker
 
 Con MySQL 8 nativo o en la nube, creá la base y el usuario una única vez y
-ajustá `DB_PORT` (normalmente 3306) en `MyRacing-Backend/.env`:
+ajustá `DB_PORT` (normalmente 3306) en `../MyRacing-Backend/.env`:
 
 ```sql
 CREATE DATABASE myracing;
-CREATE USER 'admin'@'localhost' IDENTIFIED BY 'MiR@cing_2025!';
+CREATE USER 'admin'@'localhost' IDENTIFIED BY '<DB_PASSWORD>';
 GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
 ```
 
@@ -147,7 +164,7 @@ GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
 
 - **Clon viejo:** si algo no levanta o faltan scripts, revisá que los
   sub-repos estén en `develop` y actualizados:
-  `git -C MyRacing-Backend switch develop && git -C MyRacing-Backend pull`
+  `git -C ../MyRacing-Backend switch develop && git -C ../MyRacing-Backend pull`
   (ídem frontend). `main` va muy atrás de `develop`.
 - **La DB rechaza la contraseña / el contenedor nunca queda healthy:** el
   volumen guarda las credenciales con que se creó la primera vez. Si cambiaste
@@ -177,14 +194,16 @@ GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
   código en el disco de Windows (NTFS), los cambios no llegan al contenedor
   como eventos y `tsx watch` no reinicia. Cloná los repos dentro del sistema
   de archivos de WSL (`\\wsl$\...`, por ejemplo `~/MyRacing-DevOps`).
-- **Sub-repos como carpetas hermanas:** si clonaste `MyRacing-Backend` y
-  `MyRacing-Frontend` al lado de `MyRacing-DevOps` (no adentro), la opción B
+- **Sub-repos en otra ubicación:** si `MyRacing-Backend` y
+  `MyRacing-Frontend` no están al lado de `MyRacing-DevOps`, la opción B
   falla con
   `failed to get build context app: stat .../MyRacing-Backend: no such file or directory`.
-  Descomentá `BACKEND_DIR` y `FRONTEND_DIR` en el `.env` de DevOps.
+  Movelos a la carpeta padre o definí `BACKEND_DIR` y `FRONTEND_DIR` en el
+  `.env` de DevOps.
 - **Credenciales de la DB en el modo A:** `compose.dev.yaml` también lee el
-  `.env` de DevOps. Si cambiás `DB_USER`/`DB_PASSWORD`/`DB_NAME` ahí, tienen
-  que coincidir con los del `.env` del backend.
+  `.env` de DevOps y no arranca sin `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`
+  (no hay contraseñas por defecto versionadas). `DB_USER`/`DB_PASSWORD`/`DB_NAME`
+  tienen que coincidir con los del `.env` del backend.
 - **`docker compose down` pide variables:** sin `-f`, compose lee
   `compose.yaml` y exige el `.env` de DevOps. En el modo A usá siempre
   `-f compose.dev.yaml`.
@@ -239,7 +258,7 @@ pnpm test:e2e       # E2E (Playwright, necesita backend + MySQL)
 
 ### Variables de Entorno (Backend)
 
-Ver `MyRacing-Backend/.env.example` y, para el flujo de pagos,
+Ver `../MyRacing-Backend/.env.example` y, para el flujo de pagos,
 [`docs/variables-entorno/mercadopago.md`](docs/variables-entorno/mercadopago.md).
 
 | Variable             | Descripción              | Valor por defecto     |
@@ -248,7 +267,7 @@ Ver `MyRacing-Backend/.env.example` y, para el flujo de pagos,
 | `DB_PORT`            | Puerto MySQL             | `3307`                |
 | `DB_NAME`            | Base de datos            | `myracing`            |
 | `DB_USER`            | Usuario MySQL            | `admin`               |
-| `DB_PASSWORD`        | Contraseña MySQL         | `MiR@cing_2025!`      |
+| `DB_PASSWORD`        | Contraseña MySQL         | - (obligatoria, solo en `.env`) |
 | `JWT_SECRET`         | Secret JWT access        | -                     |
 | `JWT_REFRESH_SECRET` | Secret JWT refresh       | -                     |
 | `URL_FRONTEND`       | URL frontend             | `http://localhost:5173` |
@@ -285,14 +304,12 @@ muestra el error.
 
 ## Política de Ramas
 
-Cada sub-repo sigue **Gitflow simplificado** (ver `docs/politica-git/`):
-- `main` = estable / release (defensa).
-- `develop` = integración.
-- `feature/<tema>` → PR a `develop` (trabajo sin issue: `chore/<tema>`).
+Gitflow simplificado (detalle en `docs/politica-git/` y en `AGENTS.md`):
+- `main` = releases (defensa); `develop` = rama de trabajo de Backend y Frontend.
+- Issue: `feature/<id>-<tema>` → PR a `develop`. Trabajo sin issue: `chore/<tema>`.
 - Este repo (DevOps) solo tiene `main`: sus PRs van directo contra `main`.
-- Release: PR `develop` → `main` (+ tag).
-- Cada issue se mueve en el tablero Kanban **MyRacing** de GitHub Projects;
-  al terminar y abrir la PR, a **In review** (flujo completo en
-  `docs/politica-git/`).
+- Release: PR `develop` → `main` (+ tag), con aprobación de un integrante
+  distinto del autor.
+- Cada issue se mueve en el tablero Kanban **MyRacing** de GitHub Projects.
 
 El seguimiento del equipo se registra en `docs/minutas/`.

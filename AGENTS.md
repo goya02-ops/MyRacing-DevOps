@@ -1,8 +1,27 @@
 # AGENTS.md - MyRacing DevOps
 
-Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
-`MyRacing-Frontend/` son clones locales de repos GitHub independientes
-(ramas, CI, deploy propios), ignorados por git acá (ver `.gitignore`).
+**Fuente única de la metodología** del equipo, para cualquier herramienta
+(Claude Code, OpenCode u otra). Los `AGENTS.md` de Backend y Frontend solo
+agregan convenciones de su repo, y cada `CLAUDE.md` importa este archivo y
+suma lo propio de Claude Code (40 líneas como máximo). Las reglas se escriben
+por rol, no por persona. Este archivo no contiene credenciales.
+
+Repo de **orquestación y docs**. NO es un monorepo: Backend y Frontend son
+repos GitHub independientes (ramas, CI, deploy propios).
+
+## Layout de trabajo
+
+```
+MyRacing/
+├── MyRacing-DevOps/     ← repo propio
+├── MyRacing-Backend/    ← repo propio
+└── MyRacing-Frontend/   ← repo propio
+```
+
+- Carpetas hermanas, cada una con su `.git`. Ningún repo contiene a otro.
+- Cada cambio se commitea en el repo que corresponde, aunque la sesión esté
+  en DevOps.
+- Worktrees en `MyRacing-DevOps/.worktrees/` (ignorado por git).
 
 ## Setup y verificación
 
@@ -19,6 +38,20 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 | `MyRacing-Backend` | `pnpm lint && pnpm build && pnpm test` (Vitest; `pnpm test:coverage` solo para gate de `main`) |
 | `MyRacing-Frontend` | `pnpm lint && pnpm build && pnpm test` (`lint` es `eslint . --max-warnings 0`; E2E: `pnpm test:e2e`) |
 
+## Seguridad
+
+- Los 3 repos son **públicos**: todo lo commiteado queda expuesto, también en
+  el historial de git.
+- Ningún agente pega, imprime ni escribe en archivos versionados credenciales,
+  tokens o valores de un `.env`. En docs y ejemplos se usan placeholders
+  (`<DB_PASSWORD>`) y el valor real vive en el `.env` correspondiente.
+- `.claude/settings.local.json` es personal y está en `.gitignore`.
+- Permisos de los MCP `railway` y `vercel` (en `.claude/settings.json` y en
+  `permissions` de `opencode.json`, con la misma lista): borrar recursos,
+  cambiar variables, cancelar deploys y restaurar o resetear bases están
+  **denegados**; crear, actualizar, redeployar, promover o hacer rollback
+  **piden confirmación**. Los deploys los decide una persona.
+
 ## Base de datos
 
 - Dos modos de dev (no a la vez, comparten puertos 3000/5173/3307):
@@ -31,13 +64,22 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 - Dev MySQL 8: `docker compose -f compose.dev.yaml up -d` → puerto **3307**
   (CI usa **3306** con MySQL efímera vía step `docker run`, no `services:` —
   GitHub prohíbe `secrets` en service containers; no mezclar).
-  DB `myracing`, user `admin` / `MiR@cing_2025!`.
+  DB `myracing`, user `admin`, contraseña `<DB_PASSWORD>`: el valor real vive
+  solo en el `.env` de DevOps (ignorado por git), nunca en archivos versionados.
 - Los jobs de CI consumen los secrets `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`
   (crear en Settings → Secrets → Actions de cada repo).
 - El backend crea/sincroniza el esquema solo al arrancar (MikroORM
   `syncSchema()`, sin migraciones). No apuntar `pnpm dev`/`start` a una DB
   productiva. Los tests del backend requieren MySQL alcanzable
   (`src/shared/orm.ts` conecta al importar).
+
+## Desarrollo con el stack corriendo
+
+- Para integrar en dev no hacen falta mocks entre repos: se levanta el stack
+  real (MySQL con `compose.dev.yaml` + `pnpm dev` en cada repo, o todo en
+  Docker; ver el README).
+- Los mocks quedan para tests unitarios. Los tests de integración y E2E usan
+  el backend real.
 
 ## Frontend
 
@@ -59,15 +101,28 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 ## Metodología de trabajo
 
 - Cada issue de GitHub = una tarea chica (1-4 hs), asignada a un integrante.
-- Rama por issue: `feature/<id-tema>` → PR a `develop` → PR a `main` (+tag).
-  Trabajo sin issue (docs, setup, tooling): `chore/<tema>` → PR a `develop`.
+- **Ramas** (detalle en `docs/politica-git/`):
+  - `develop` es la rama de trabajo de Backend y Frontend; `main` es la de
+    releases. Comandos, versiones y stack se verifican contra `develop`. Si
+    `main` queda atrasada, se hace un release antes de tomarla como referencia.
+  - Issue: `feature/<id>-<tema>` → PR a `develop`. Trabajo sin issue (docs,
+    setup, tooling): `chore/<tema>` → PR a `develop`.
+  - Release: PR `develop` → `main` (+ tag `vX.Y.Z`).
+  - DevOps solo tiene `main`: sus ramas van directo en PR contra `main`.
+  - Se borra la rama al mergear. Una vez por mes se limpian las ramas
+    remotas ya mergeadas, incluidas las `claude/*`.
+- **Ninguna sesión hace commit ni push sin que la persona lo pida
+  explícitamente.** Nunca se pushea directo a `develop` ni a `main`.
+- Commits atómicos por paso lógico; mensaje convencional
+  (`feat:`/`fix:`/`test:`/`refactor:`/`chore:`/`docs:`). Cada repo se
+  commitea por separado.
 - Tablero Kanban **MyRacing** (GitHub Projects): cada issue se mueve
   Backlog → Ready → In progress → **In review** (al abrir la PR) → Done (al
   mergear; la issue se cierra a mano). Bloqueadas quedan en Backlog con
   `bloqueada`; al desbloquearlas, sacar la etiqueta y pasarlas a Ready.
-  Detalle en `docs/politica-git/`.
-- CI/CD **automático, sin aprobación humana** (branch protection sin
-  reviewers: los gates deciden).
+
+## Gates, revisión humana y deploy
+
 - **Gates en `develop`**: solo que pasen los tests
   (frontend: Lint/Build/Unit/E2E; backend: Build/Tests).
   **No se mergea a `develop` si fallan.**
@@ -75,23 +130,29 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
   (job `Coverage`, thresholds de vitest, solo corre en PRs/pushes a `main`),
   check `SonarCloud Code Analysis` y job **`Quality Gate (proyecto)`**
   (QG del proyecto completo vía API, no solo el diff del PR).
+- **Revisión humana en `main`**: además de los gates, la PR necesita la
+  aprobación de un integrante distinto del autor (los admins pueden saltearla
+  solo en emergencias). El `juez` complementa esa revisión, no la reemplaza. Configuración de branch protection: ver
+  `docs/politica-git/`.
 - **Deploy**: frontend en Vercel (auto al mergear a `main`); backend vía
-  workflow `Deploy` a Railway (con guard de QG propio).
-  Sin gates verdes no hay merge a `main`, y sin merge no hay deploy.
-- Commits atómicos por paso lógico; mensaje convencional
-  (`feat:`/`fix:`/`test:`/`refactor:`/`chore:`).
+  workflow `Deploy` a Railway (con guard de QG propio). Sin gates verdes y
+  aprobación no hay merge a `main`, y sin merge no hay deploy.
 
 ## Agentes y subagentes (TDD)
 
 Siempre: test en rojo → código mínimo en verde → refactor → todo verde.
 En código existente: tests de caracterización primero, después refactor.
 
-- Roles (valen para OpenCode o cualquier otra herramienta):
+- Roles (valen para OpenCode o cualquier otra herramienta). Se definen en
+  cada sub-repo, en `.claude/agents/` (Claude Code) y `.opencode/agents/`
+  (OpenCode), con el mismo cuerpo; un test de cada repo falla si difieren.
+  En DevOps, `.claude/agents/` apunta a la definición del repo que cambia.
   - `tester`: escribe **primero** el test que falla (en bugs, el test debe
     exponer el bug). Verifica **ejecutando**, no afirmando.
   - `programador`: código **mínimo** para pasar a verde (sin gold-plating),
     después refactoriza con los tests cuidándolo. Commitea atómico.
-  - `juez`: **solo lectura, no modifica código**. Veta si falla la rúbrica
+  - `juez`: **solo lectura, no modifica código** (sin herramientas de
+    edición; sí puede correr lint, build y tests). Veta si falla la rúbrica
     senior: estructura según el `AGENTS.md` del repo, legibilidad,
     cero hardcodeo, errores explícitos, sin código muerto/duplicación,
     tipado estricto, cambio cubierto por tests, gates verdes.
@@ -99,29 +160,59 @@ En código existente: tests de caracterización primero, después refactor.
   criterio de veto (un compañero lo entiende en frío).
 - En React, detectar prop drilling es parte del refactor (no opcional):
   props que cruzan 3+ niveles sin usarse → context, composición o query.
-- Pipeline por issue: `tester → programador → tester (re-verifica) → juez`.
-  Si el juez pide cambios: **máximo 3 rondas**, después escala al humano.
-- El orquestador parte el issue, lanza en orden, pushea y abre el PR.
-  Los subagentes **no pushean ni crean PRs**.
+- Qué roles corren depende del nivel del issue (ver "Niveles de proceso").
+- La sesión principal parte el issue, lanza los roles en orden, pushea y
+  abre el PR. Los subagentes **no pushean ni crean PRs**.
 - En código (comentarios, títulos/nombres de tests) prohibido referenciar
   issues (`FE-12`, `BE-3`, `#13`): solo en commits, PRs e issues.
-- Onboarding: al iniciar un `init` (de skill o de sesión), preguntar a la
-  persona si conoce esta metodología; si no, explicarla antes de arrancar.
 
-## Trabajo multi-chat
+## Niveles de proceso
 
-- **Chat orquestador** (este, parado en DevOps): backlog, prioridades,
-  asignaciones, decisiones que cruzan repos y merges. No implementa.
-- **Chats por repo**: ejecutan las issues de su repo, parados en su raíz,
-  con sus skills. No tocan el otro repo. En cada uno rige el mismo pipeline
-  (orquestador local + `tester → programador → juez`, máximo 3 rondas).
-- **Escalación**: si un agente detecta algo que afecta al otro repo
-  (contrato de API, shape de errores, auth, pagos), lo eleva al orquestador
-  con archivo:línea y propuesta, en vez de resolverlo por su cuenta.
-- **Derivación**: si el orquestador ve que una tarea pertenece a un repo,
-  la deriva a su chat con número de issue.
-- **Regla de oro**: lo que cruce repos se acuerda en el orquestador
-  **antes** de implementarse en los chats.
+La sesión principal asigna el nivel en su primer mensaje del issue y lo deja
+escrito en la descripción de la PR.
+
+| Nivel | Cuándo | Proceso |
+| ----- | ------ | ------- |
+| Completo | Lógica de negocio, pagos, auth, cálculo de carreras, cambios de contrato | `tester` → `programador` → `tester` (re-verifica) → `juez`. Máximo 3 rondas de `juez`, después escala a una persona. |
+| Ligero | CRUD simple, validaciones, ajustes de UI con tests existentes | `tester` → `programador`, con los gates verificados antes de la PR. |
+| Sin pipeline | Docs, configuración, CI, dependencias, estilo sin lógica | Cambio directo, gates verdes y revisión humana. |
+
+Ante la duda entre dos niveles, se usa el más alto.
+
+## Sesiones
+
+- **Una sesión por issue**, abierta en la carpeta del repo que cambia. Si el
+  cambio cruza repos, la sesión se abre en `MyRacing-DevOps/` con los otros
+  repos agregados como carpetas adicionales.
+- Nombre de la sesión: issue + tema (`BE-12 paginación circuitos`).
+- Dos issues del mismo repo en paralelo: cada una en su `git worktree`
+  (en `MyRacing-DevOps/.worktrees/`, ignorado por git). Nunca dos sesiones
+  sobre el mismo árbol de trabajo.
+- Al terminar la PR, se cierra la sesión. No se reutiliza para otro issue.
+- **No hay orquestador entre chats.** Las sesiones no se hablan en vivo: se
+  coordinan con el contrato de la API (ver "Contratos") y con notas de
+  traspaso.
+- Si una sesión detecta algo que afecta a otro repo (contrato de API, shape
+  de errores, auth, pagos), no lo resuelve por su cuenta: deja un traspaso
+  con `archivo:línea` y propuesta, y avisa a la persona.
+
+## Contratos entre front y back
+
+- El contrato de la API vive en `docs/contratos/openapi.yaml` de DevOps
+  (reglas y estado en `docs/contratos/README.md`).
+- Todo cambio de contrato va primero en una PR de DevOps contra `main`,
+  **antes** de implementarse en front o back. Una sesión a la vez lo modifica.
+- Los tests de integración de cada repo validan las respuestas contra el
+  contrato (pendiente de implementar, ver el README del contrato).
+
+## Traspasos entre sesiones
+
+Cuando una sesión necesita algo de otra, deja una nota versionada en
+`docs/traspasos/<issue>.md` de DevOps (plantilla en
+`docs/traspasos/README.md`): estado (rama y commit), lo que necesita la otra
+parte (rutas y formatos concretos) y preguntas abiertas. La sesión destino
+la lee antes de empezar, cada pregunta se responde antes de implementar y la
+nota se borra al cerrar el issue destino.
 
 ## Skills
 
@@ -174,6 +265,8 @@ En código existente: tests de caracterización primero, después refactor.
 
 ## Producto y diseño
 
+- Contraseñas de usuario: **8 caracteres como mínimo**, validado en backend
+  y frontend (registro, alta/edición de usuarios y reset).
 - `PRODUCT.md` (raíz del frontend) es un artefacto compartido commiteado:
   sale de `/impeccable init` y lo lee cada comando de diseño.
 - `DESIGN.md` **todavía no existe** (pendiente): se crea en la raíz del
@@ -185,10 +278,12 @@ En código existente: tests de caracterización primero, después refactor.
 
 ## Documentos de detalle
 
-- `MyRacing-Backend/AGENTS.md` — ESM con imports `.js`, entidades
+- `../MyRacing-Backend/AGENTS.md` — ESM con imports `.js`, entidades
   `*.entity.ts` con imports explícitos en `orm.ts`, RequestContext/EM,
   secretos JWT por defecto inseguros, etc.
-- `MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, FE-15/FE-16.
+- `../MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, E2E en CI, MCP `mui`.
 - `docs/variables-entorno/mercadopago.md` — pasarela de pagos.
 - `docs/enunciado.md` — consigna del TP.
-- `docs/politica-git/` — Gitflow simplificado.
+- `docs/politica-git/` — Gitflow simplificado y protección de ramas.
+- `docs/contratos/` — contrato OpenAPI. `docs/traspasos/` — notas entre sesiones.
+- `docs/propuesta-flujo-trabajo.md` — registro de la decisión del flujo vigente.

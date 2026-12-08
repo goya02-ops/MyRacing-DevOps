@@ -19,5 +19,177 @@
         "url": "https://mcp.vercel.com"
       }
     }
-  }
+  },
+  "permissions": [
+    {
+      "action": "railway_create-*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_update-*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_redeploy",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_restart-service",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_accept-deploy",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_deploy-template",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_connect-service-source",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_rename-service",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_generate-domain",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_run-*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_create_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_update_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_edit_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_add_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_assign_alias",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_request_promote",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_request_rollback",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_start_rolling_release",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_approve_rolling_release_stage",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_complete_rolling_release",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_unpause_project",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "vercel_put_firewall_config",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "railway_delete-*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "railway_set-variables",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "railway_reset-database-password",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "railway_restore-*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "railway_revert-database-major-upgrade",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "railway_upgrade-database-major-version",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "vercel_delete_*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "vercel_cancel_deployment",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "vercel_create_project_env",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "vercel_edit_project_env",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "vercel_pause_project",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "vercel_buy_domain",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ]
 }

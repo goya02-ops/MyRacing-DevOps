@@ -15,11 +15,11 @@ services:
       context: docker
       dockerfile: dev.Dockerfile
       additional_contexts:
-        app: ${BACKEND_DIR:-./MyRacing-Backend}
+        app: ${BACKEND_DIR:-../MyRacing-Backend}
     ports:
       - "3000:3000"
     volumes:
-      - ${BACKEND_DIR:-./MyRacing-Backend}:/app
+      - ${BACKEND_DIR:-../MyRacing-Backend}:/app
       # Volumen anónimo: conserva el node_modules instalado en la imagen (Linux)
       # en vez del del host que tapa el bind mount.
       - /app/node_modules
@@ -28,7 +28,7 @@ services:
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-myracing}
       DB_USER: ${DB_USER:-admin}
-      DB_PASSWORD: ${DB_PASSWORD:-MiR@cing_2025!}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env de DevOps (ver .env.example)}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env de DevOps (ver .env.example)}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Falta JWT_REFRESH_SECRET en .env de DevOps (ver .env.example)}
       # El backend no arranca sin token (lo exige al importar el módulo de pagos):
@@ -52,11 +52,11 @@ services:
       context: docker
       dockerfile: dev.Dockerfile
       additional_contexts:
-        app: ${FRONTEND_DIR:-./MyRacing-Frontend}
+        app: ${FRONTEND_DIR:-../MyRacing-Frontend}
     ports:
       - "5173:5173"
     volumes:
-      - ${FRONTEND_DIR:-./MyRacing-Frontend}:/app
+      - ${FRONTEND_DIR:-../MyRacing-Frontend}:/app
       - /app/node_modules
     environment:
       # La URL la usa el navegador del host, no el contenedor: va a localhost.
