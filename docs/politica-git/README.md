@@ -7,7 +7,7 @@ Los 3 repositorios del proyecto (`MyRacing-Backend`, `MyRacing-Frontend` y
 
 | Rama | Propósito | Regla |
 |---|---|---|
-| `main` | Releases (defensa) | Solo PR desde `develop`, con tag de release (`vX.Y.Z`) y aprobación de un integrante distinto del autor. |
+| `main` | Releases (defensa) | Solo PR desde `develop`, con tag de release (`vX.Y.Z`) y 2 aprobaciones de integrantes distintos del autor. |
 | `develop` | Rama de trabajo | Integración diaria. Referencia para comandos, versiones y stack. |
 | `feature/<id>-<tema>` | Una issue por rama | Se crea desde `develop`, se mergea vía PR a `develop`. Ej.: `feature/BE-12-paginacion-circuitos`. |
 | `chore/<tema>` | Trabajo sin issue (docs, setup, tooling) | Se crea desde `develop`, PR a `develop`. |
@@ -27,11 +27,14 @@ release: PR develop ──► main  (+ tag vX.Y.Z)  ──►  (CI ✓) ──�
 1. Crear la rama desde `develop`: `git checkout -b feature/<id>-<tema> develop`.
 2. Commits atómicos y descriptivos siguiendo [Conventional Commits](https://www.conventionalcommits.org/)
    (`feat:`, `fix:`, `refactor:`, `chore:`, `ci:`, `docs:`, `test:`).
-3. Abrir PR a `develop`. El pipeline de CI (lint, build, tests) **debe pasar** para mergear.
-4. Para un release: PR `develop` → `main`, aprobación de otro integrante y tag de release.
+3. Abrir PR a `develop` como draft; pasarlo a listo con los checks en verde.
+   Necesita los checks verdes y 1 aprobación de otro integrante.
+4. Para un release: PR `develop` → `main`, 2 aprobaciones de otros integrantes y tag de release.
+   Orden: primero el backend, después el frontend.
 5. Al mergear se borra la rama. Una vez por mes se limpian las ramas remotas
    ya mergeadas, incluidas las `claude/*`.
-6. Ninguna sesión de agente hace commit ni push sin que la persona lo pida.
+6. Las sesiones de agentes commitean y pushean solo a su propia rama. Abren
+   el PR (como draft) cuando la persona lo pide. Ningún agente aprueba ni mergea.
 
 ## Tablero Kanban
 
@@ -75,15 +78,26 @@ las que quedan libres y pasarlas a **Ready**.
 
 ## Protección de ramas
 
-| Rama | Regla |
-| ---- | ----- |
-| `develop` | Sin push directo. Checks de CI obligatorios. Sin aprobación requerida: los gates deciden. |
-| `main` | Sin push directo. Checks de CI, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` obligatorios. **1 aprobación** de un integrante distinto del autor, con bypass para administradores (solo emergencias). |
+| Repo | Rama | Aprobaciones | Checks obligatorios |
+| ---- | ---- | ------------ | ------------------- |
+| Backend, Frontend | `develop` | 1 | Los de CI de la rama |
+| Backend, Frontend | `main` | 2 | CI, `Coverage`, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` |
+| DevOps | `main` | 1 | Ninguno todavía (gitleaks llega en la fase de CI) |
 
-El bypass existe porque las PRs de las sesiones salen con la cuenta de
-quien las pide y GitHub no permite aprobar una PR propia: sin bypass, un
-compañero ausente bloquearía un release. Lo normal es esperar la aprobación.
+En todas las ramas protegidas:
 
-`scripts/proteger-main.sh` aplica esta configuración en los 3 repos
-(aprobaciones = 1, `enforce_admins` desactivado, checks actuales intactos) y
-activa *Automatically delete head branches*.
+- Las aprobaciones son de integrantes distintos del autor. Cualquiera de los
+  4 puede aprobar.
+- **Sin bypass para administradores** (`enforce_admins` activado): nadie
+  mergea sin las aprobaciones y los checks.
+- Las aprobaciones se descartan cuando llegan commits nuevos al PR.
+- Sin push directo, sin force push y sin borrar la rama.
+- Merge manual con el botón de GitHub; auto-merge desactivado en los 3 repos.
+
+Consecuencia: GitHub no deja aprobar un PR propio, y los PRs que abren las
+sesiones de agentes salen con la cuenta de quien las pidió. Esa persona
+necesita a otro integrante (a dos, en `main` de Backend y Frontend).
+
+`scripts/proteger-main.sh` aplica esta configuración (conserva los checks
+obligatorios que ya tiene cada rama) y activa *Automatically delete head
+branches*. Lo corre una persona con `gh` autenticado como admin.

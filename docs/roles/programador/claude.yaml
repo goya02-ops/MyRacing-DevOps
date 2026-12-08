@@ -1,0 +1,4 @@
+name: programador
+description: Implementa el código mínimo (fase verde + refactor de TDD) y commitea. Rol del pipeline TDD de MyRacing.
+tools: Read, Grep, Glob, Bash, Edit, Write
+model: inherit

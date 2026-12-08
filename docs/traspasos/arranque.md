@@ -69,14 +69,14 @@ Qué quedó hecho, por fase:
    el default ya apunta a `../MyRacing-*`. Si `.git/info/exclude` de DevOps
    excluye `.claude/`, sacar esa línea (ahora hay archivos versionados ahí y
    el personal ya está en `.gitignore`).
-3. **Protección de `main` y borrado de ramas**: decidido el 2026-12-08,
-   1 aprobación de otro integrante **con bypass de administradores** (las
-   PRs que abren las sesiones salen con la cuenta de quien las pide y
-   GitHub no deja aprobar la propia). Desde la nube la API de protección
-   está bloqueada: correr `scripts/proteger-main.sh` (con `gh` autenticado
-   como admin). Mantiene los checks obligatorios actuales, pasa las
-   aprobaciones a 1, desactiva `enforce_admins`, protege `main` de DevOps y
-   activa el borrado automático de ramas en los 3 repos.
+3. **Protección de ramas y borrado de ramas**: decidido el 2026-12-08,
+   `main` con 2 aprobaciones y `develop` con 1 (DevOps `main`: 1), sin
+   bypass de administradores y con las aprobaciones descartadas ante
+   commits nuevos (ver `docs/politica-git/`). Desde la nube la API de
+   protección está bloqueada: correr `scripts/proteger-main.sh` (con `gh`
+   autenticado como admin). Mantiene los checks obligatorios actuales,
+   desactiva el auto-merge y activa el borrado automático de ramas en los
+   3 repos.
 4. **Verificar los permisos de MCP**: los nombres de herramientas de
    `railway` y `vercel` en `.claude/settings.json` salen de los servers
    remotos actuales. Con `/mcp` (Claude Code) o `/mcps` (OpenCode),
@@ -103,7 +103,8 @@ Qué quedó hecho, por fase:
 3. En el primer mensaje: número de issue y nivel de proceso (completo,
    ligero o sin pipeline). La sesión lee sola `CLAUDE.md` y, por el import,
    el `AGENTS.md` del repo y el de DevOps.
-4. Pedir explícitamente el commit, el push y la PR cuando corresponda.
+4. Pedir explícitamente la PR cuando corresponda: la sesión la abre como
+   draft y la pasa a listo con los checks en verde.
 5. Al mergear la PR, cerrar la issue a mano (contra `develop` no se cierra
    sola) y cerrar la sesión.
 

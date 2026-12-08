@@ -12,8 +12,10 @@ OpenCode). Claude Code la carga con este import:
   nube. Cambios que cruzan repos: sesión acá, con esas carpetas agregadas.
 - **Rama de referencia de los sub-repos**: `develop`. `main` va atrasada
   (pnpm 10, Node 20, scripts de test vacíos): no es un error de los docs.
-- **Roles TDD**: `.claude/agents/` de este repo solo redirige a la definición
-  del sub-repo que cambia (`../MyRacing-<Repo>/.claude/agents/`).
+- **Roles TDD**: la fuente está en `docs/roles/` y se genera en los
+  sub-repos con `scripts/generar-agentes.sh`. `.claude/agents/` de este repo
+  solo redirige a la copia del sub-repo que cambia
+  (`../MyRacing-<Repo>/.claude/agents/`).
 - **MCPs**: Claude Code lee `.mcp.json`, no `opencode.json`. Si se agrega o
   cambia un server, o los permisos de `.claude/settings.json`, actualizar
   los dos archivos en el mismo commit. Variables: `${VAR}` en `.mcp.json`,

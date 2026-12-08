@@ -1,0 +1,33 @@
+description: Revisa cambios solo en lectura y da veredicto APROBADO/CAMBIOS
+mode: subagent
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "git diff *"
+    effect: allow
+  - action: shell
+    resource: "git status *"
+    effect: allow
+  - action: shell
+    resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git show *"
+    effect: allow
+  - action: shell
+    resource: "pnpm lint*"
+    effect: allow
+  - action: shell
+    resource: "pnpm build*"
+    effect: allow
+  - action: shell
+    resource: "pnpm test*"
+    effect: allow
+  - action: subagent
+    resource: "*"
+    effect: deny

@@ -111,8 +111,11 @@ MyRacing/
   - DevOps solo tiene `main`: sus ramas van directo en PR contra `main`.
   - Se borra la rama al mergear. Una vez por mes se limpian las ramas
     remotas ya mergeadas, incluidas las `claude/*`.
-- **Ninguna sesión hace commit ni push sin que la persona lo pida
-  explícitamente.** Nunca se pushea directo a `develop` ni a `main`.
+- Las sesiones commitean y pushean **solo a su propia rama**. Nunca a
+  `develop` ni a `main`, nunca `push --force` ni reescritura de historial.
+- **PR como draft**: la sesión abre el PR como draft cuando la persona lo
+  pide, y lo pasa a "Ready for review" cuando los checks están en verde, y
+  avisa. Ninguna sesión, agente ni el CI aprueba ni mergea un PR.
 - Commits atómicos por paso lógico; mensaje convencional
   (`feat:`/`fix:`/`test:`/`refactor:`/`chore:`/`docs:`). Cada repo se
   commitea por separado.
@@ -121,32 +124,48 @@ MyRacing/
   mergear; la issue se cierra a mano). Bloqueadas quedan en Backlog con
   `bloqueada`; al desbloquearlas, sacar la etiqueta y pasarlas a Ready.
 
-## Gates, revisión humana y deploy
+## Revisión, merge y deploy
 
-- **Gates en `develop`**: solo que pasen los tests
-  (frontend: Lint/Build/Unit/E2E; backend: Build/Tests).
-  **No se mergea a `develop` si fallan.**
-- **Gates en `main`**: además **cobertura TOTAL ≥80%**
-  (job `Coverage`, thresholds de vitest, solo corre en PRs/pushes a `main`),
-  check `SonarCloud Code Analysis` y job **`Quality Gate (proyecto)`**
-  (QG del proyecto completo vía API, no solo el diff del PR).
-- **Revisión humana en `main`**: además de los gates, la PR necesita la
-  aprobación de un integrante distinto del autor (los admins pueden saltearla
-  solo en emergencias). El `juez` complementa esa revisión, no la reemplaza. Configuración de branch protection: ver
-  `docs/politica-git/`.
+Detalle y configuración de branch protection en `docs/politica-git/`.
+
+- **Aprobaciones** de integrantes distintos del autor (cualquiera de los 4
+  puede aprobar, sin revisor asignado):
+  - `develop`: 1 aprobación.
+  - `main`: 2 aprobaciones.
+  - `main` de DevOps (su rama de trabajo): 1 aprobación.
+- Sin bypass para administradores. Las aprobaciones se descartan cuando
+  llegan commits nuevos al PR.
+- **Merge manual**: cualquier integrante aprieta el botón cuando están las
+  aprobaciones y todos los checks obligatorios en verde. Auto-merge
+  desactivado. Ningún agente ni el CI mergea ni aprueba.
+- **Checks en `develop`**: frontend Lint/Build/Unit tests/E2E; backend
+  Lint/Tests. **No se mergea si fallan.**
+- **Checks en `main`**: además **cobertura TOTAL ≥80%** (job `Coverage`,
+  thresholds de vitest, solo corre en PRs/pushes a `main`), check
+  `SonarCloud Code Analysis` y job **`Quality Gate (proyecto)`** (QG del
+  proyecto completo vía API, no solo el diff del PR).
+- Los checks pendientes de la propuesta (gitleaks, Sonar y Quality Gate sobre
+  código nuevo en `develop`) se suman en la fase de CI.
+- El `juez` complementa la revisión humana, no la reemplaza.
 - **Deploy**: frontend en Vercel (auto al mergear a `main`); backend vía
-  workflow `Deploy` a Railway (con guard de QG propio). Sin gates verdes y
-  aprobación no hay merge a `main`, y sin merge no hay deploy.
+  workflow `Deploy` a Railway (con guard de QG propio). Sin checks verdes y
+  aprobaciones no hay merge a `main`, y sin merge no hay deploy. Ningún
+  agente dispara un deploy.
+- **Rollback**: lo decide una persona. Se redeploya el commit estable
+  anterior desde Vercel o Railway (no un `git revert` apurado en `main`), y
+  se abre una issue de incidente con la causa y el fix con su test.
 
 ## Agentes y subagentes (TDD)
 
 Siempre: test en rojo → código mínimo en verde → refactor → todo verde.
 En código existente: tests de caracterización primero, después refactor.
 
-- Roles (valen para OpenCode o cualquier otra herramienta). Se definen en
-  cada sub-repo, en `.claude/agents/` (Claude Code) y `.opencode/agents/`
-  (OpenCode), con el mismo cuerpo; un test de cada repo falla si difieren.
-  En DevOps, `.claude/agents/` apunta a la definición del repo que cambia.
+- Roles (valen para OpenCode o cualquier otra herramienta). La fuente única
+  está en `docs/roles/` de DevOps; `scripts/generar-agentes.sh` escribe las
+  copias en `.claude/agents/` y `.opencode/agents/` de cada sub-repo, que
+  **no se editan a mano** (un test de cada repo falla si sus cuerpos
+  difieren). En DevOps, `.claude/agents/` redirige a la copia del repo que
+  cambia. Cada rol corre como subagente separado.
   - `tester`: escribe **primero** el test que falla (en bugs, el test debe
     exponer el bug). Verifica **ejecutando**, no afirmando.
   - `programador`: código **mínimo** para pasar a verde (sin gold-plating),
@@ -161,23 +180,44 @@ En código existente: tests de caracterización primero, después refactor.
 - En React, detectar prop drilling es parte del refactor (no opcional):
   props que cruzan 3+ niveles sin usarse → context, composición o query.
 - Qué roles corren depende del nivel del issue (ver "Niveles de proceso").
-- La sesión principal parte el issue, lanza los roles en orden, pushea y
-  abre el PR. Los subagentes **no pushean ni crean PRs**.
+- La sesión principal parte el issue, lanza los roles en orden, pushea a
+  su rama y abre el PR como draft. Los subagentes **no pushean ni crean PRs**.
+- Ningún agente modifica un test para que pase.
 - En código (comentarios, títulos/nombres de tests) prohibido referenciar
   issues (`FE-12`, `BE-3`, `#13`): solo en commits, PRs e issues.
 
 ## Niveles de proceso
 
 La sesión principal asigna el nivel en su primer mensaje del issue y lo deja
-escrito en la descripción de la PR.
+escrito en la descripción del PR. Cuándo corresponde cada uno: tabla en
+`docs/roles/README.md` de DevOps. Ante la duda, el más alto.
 
-| Nivel | Cuándo | Proceso |
-| ----- | ------ | ------- |
-| Completo | Lógica de negocio, pagos, auth, cálculo de carreras, cambios de contrato | `tester` → `programador` → `tester` (re-verifica) → `juez`. Máximo 3 rondas de `juez`, después escala a una persona. |
-| Ligero | CRUD simple, validaciones, ajustes de UI con tests existentes | `tester` → `programador`, con los gates verificados antes de la PR. |
-| Sin pipeline | Docs, configuración, CI, dependencias, estilo sin lógica | Cambio directo, gates verdes y revisión humana. |
+- **Completo**: `tester` → `programador` → `tester` (re-verifica) → `juez`.
+  Máximo 3 rondas de `juez`, después escala a una persona.
+- **Ligero**: `tester` → `programador`, con los gates verificados antes del PR.
+- **Sin pipeline**: cambio directo, gates verdes y revisión humana.
 
-Ante la duda entre dos niveles, se usa el más alto.
+## Permisos de los agentes
+
+- **Sin confirmación**: leer el repo; correr tests, lint, build y el stack
+  de dev; crear y editar archivos del repo que le toca; commitear y pushear
+  a su propia rama.
+- **Con confirmación explícita de una persona**: abrir un PR (pedirlo cubre
+  pasarlo a listo cuando esté en verde); cualquier push a `develop` o
+  `main`; `push --force`, reescribir historial o borrar ramas; dependencias
+  nuevas o cambios de versión en `package.json`; tocar CI, `.github/` o
+  Docker; cualquier escritura en Railway o Vercel; leer o escribir `.env` u
+  otro archivo con credenciales.
+
+## Definición de terminado
+
+1. PR mergeado en `develop` (o en `main` si es un release), con todos los
+   checks obligatorios en verde antes del merge.
+2. Rama borrada al mergear (automático en GitHub) y worktree local
+   eliminado, si lo hubo.
+3. Contrato actualizado en `docs/contratos/openapi.yaml`, si cambió.
+4. Nota de traspaso borrada, si la había.
+5. Issue cerrada y en Done del Kanban, a cargo de quien mergeó.
 
 ## Sesiones
 
@@ -286,4 +326,5 @@ nota se borra al cerrar el issue destino.
 - `docs/enunciado.md` — consigna del TP.
 - `docs/politica-git/` — Gitflow simplificado y protección de ramas.
 - `docs/contratos/` — contrato OpenAPI. `docs/traspasos/` — notas entre sesiones.
+- `docs/roles/` — fuente de los roles TDD y niveles de proceso.
 - `docs/propuesta-flujo-trabajo.md` — registro de la decisión del flujo vigente.

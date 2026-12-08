@@ -1,0 +1,9 @@
+description: Escribe tests primero (TDD en rojo) y verifica ejecutando
+mode: subagent
+permissions:
+  - action: shell
+    resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "gh pr *"
+    effect: deny

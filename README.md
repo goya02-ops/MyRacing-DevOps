@@ -22,12 +22,14 @@ MyRacing/
 │   ├── .env.example              # Variables de los dos modos (copiar como .env)
 │   ├── docker/dev.Dockerfile     # Imagen de desarrollo (backend y frontend)
 │   ├── scripts/verificar-stack.sh # Verifica que el stack levantado responde
+│   ├── scripts/generar-agentes.sh # Genera los roles TDD en Backend y Frontend
 │   ├── opencode.json / .mcp.json # MCPs del equipo (OpenCode / Claude Code), sin secretos
 │   ├── .claude/settings.json     # Permisos compartidos (MCP de deploy restringidos)
 │   └── docs/
 │       ├── enunciado.md          # Consigna del trabajo práctico
 │       ├── contratos/            # Contrato OpenAPI entre front y back
 │       ├── traspasos/            # Notas entre sesiones de trabajo
+│       ├── roles/                # Fuente de los roles TDD (tester, programador, juez)
 │       ├── propuesta-flujo-trabajo.md  # Decisión del flujo de trabajo vigente
 │       ├── variables-entorno/    # Variables de entorno (Mercado Pago)
 │       └── diagramas/  minutas/  politica-git/
@@ -308,8 +310,8 @@ Gitflow simplificado (detalle en `docs/politica-git/` y en `AGENTS.md`):
 - `main` = releases (defensa); `develop` = rama de trabajo de Backend y Frontend.
 - Issue: `feature/<id>-<tema>` → PR a `develop`. Trabajo sin issue: `chore/<tema>`.
 - Este repo (DevOps) solo tiene `main`: sus PRs van directo contra `main`.
-- Release: PR `develop` → `main` (+ tag), con aprobación de un integrante
-  distinto del autor.
+- PR a `develop`: 1 aprobación de otro integrante. Release: PR `develop` →
+  `main` (+ tag), con 2 aprobaciones de integrantes distintos del autor.
 - Cada issue se mueve en el tablero Kanban **MyRacing** de GitHub Projects.
 
 El seguimiento del equipo se registra en `docs/minutas/`.
