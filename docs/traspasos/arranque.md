@@ -70,7 +70,7 @@ Qué quedó hecho, por fase:
    excluye `.claude/`, sacar esa línea (ahora hay archivos versionados ahí y
    el personal ya está en `.gitignore`).
 3. **Protección de ramas y borrado de ramas**: decidido el 2026-12-08,
-   `main` con 2 aprobaciones y `develop` con 1 (DevOps `main`: 1), sin
+   `main` con 2 aprobaciones y `develop` con 1 (DevOps `main`: sin aprobación obligatoria), sin
    bypass de administradores y con las aprobaciones descartadas ante
    commits nuevos (ver `docs/politica-git/`). Desde la nube la API de
    protección está bloqueada: correr `scripts/proteger-main.sh` (con `gh`
