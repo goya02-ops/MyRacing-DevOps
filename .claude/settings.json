@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "mcp__railway__delete-*",
+      "mcp__railway__set-variables",
+      "mcp__railway__reset-database-password",
+      "mcp__railway__restore-*",
+      "mcp__railway__revert-database-major-upgrade",
+      "mcp__railway__upgrade-database-major-version",
+      "mcp__vercel__delete_*",
+      "mcp__vercel__cancel_deployment",
+      "mcp__vercel__create_project_env",
+      "mcp__vercel__edit_project_env",
+      "mcp__vercel__pause_project",
+      "mcp__vercel__buy_domain"
+    ],
+    "ask": [
+      "mcp__railway__create-*",
+      "mcp__railway__update-*",
+      "mcp__railway__redeploy",
+      "mcp__railway__restart-service",
+      "mcp__railway__accept-deploy",
+      "mcp__railway__deploy-template",
+      "mcp__railway__connect-service-source",
+      "mcp__railway__rename-service",
+      "mcp__railway__generate-domain",
+      "mcp__railway__run-*",
+      "mcp__vercel__create_*",
+      "mcp__vercel__update_*",
+      "mcp__vercel__edit_*",
+      "mcp__vercel__add_*",
+      "mcp__vercel__assign_alias",
+      "mcp__vercel__request_promote",
+      "mcp__vercel__request_rollback",
+      "mcp__vercel__start_rolling_release",
+      "mcp__vercel__approve_rolling_release_stage",
+      "mcp__vercel__complete_rolling_release",
+      "mcp__vercel__unpause_project",
+      "mcp__vercel__put_firewall_config"
+    ]
+  }
+}

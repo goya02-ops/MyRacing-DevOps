@@ -4,14 +4,15 @@
 # DB y frontend sirviendo la SPA. Sale != 0 si algo falla.
 #
 # Uso: scripts/verificar-stack.sh
-# Variables (todas opcionales): BACKEND_URL, FRONTEND_URL, DB_CONTAINER,
-# DB_USER, DB_PASSWORD, DB_NAME, DB_PORT, VERIFICAR_TIMEOUT (segundos).
+# Variables: DB_PASSWORD obligatoria (del .env de DevOps o exportada); opcionales
+# BACKEND_URL, FRONTEND_URL, DB_CONTAINER, DB_USER, DB_NAME, DB_PORT,
+# VERIFICAR_TIMEOUT (segundos).
 set -euo pipefail
 
 RAIZ_DEVOPS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Se lee el .env de DevOps a mano (no con `source`) porque es sintaxis de
-# compose, no de bash: valores como `MiR@cing_2025!` o con espacios romperían
+# compose, no de bash: valores con `!`, `$` o espacios romperían
 # el shell. Solo se toman las claves que usa este script y nunca se pisa una
 # variable ya exportada, así la línea de comandos manda sobre el archivo.
 cargar_env_devops() {
@@ -38,7 +39,7 @@ BACKEND_URL="${BACKEND_URL:-http://localhost:3000}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:5173}"
 DB_CONTAINER="${DB_CONTAINER:-myracing_mysql}"
 DB_USER="${DB_USER:-admin}"
-DB_PASSWORD="${DB_PASSWORD:-MiR@cing_2025!}"
+DB_PASSWORD="${DB_PASSWORD:?Falta DB_PASSWORD: definila en el .env de DevOps o exportala}"
 DB_NAME="${DB_NAME:-myracing}"
 DB_PORT="${DB_PORT:-3307}"
 VERIFICAR_TIMEOUT="${VERIFICAR_TIMEOUT:-60}"

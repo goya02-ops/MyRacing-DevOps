@@ -28,7 +28,7 @@ services:
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-myracing}
       DB_USER: ${DB_USER:-admin}
-      DB_PASSWORD: ${DB_PASSWORD:-MiR@cing_2025!}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env de DevOps (ver .env.example)}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env de DevOps (ver .env.example)}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Falta JWT_REFRESH_SECRET en .env de DevOps (ver .env.example)}
       # El backend no arranca sin token (lo exige al importar el módulo de pagos):

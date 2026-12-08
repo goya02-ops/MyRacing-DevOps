@@ -14,3 +14,6 @@ MyRacing-Backend/
 *.log
 # Variables locales de compose (copiar desde .env.example)
 .env
+
+# Permisos personales de Claude Code (los compartidos van en .claude/settings.json)
+.claude/settings.local.json

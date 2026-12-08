@@ -65,10 +65,13 @@ otro.
 ### (A) Local por consola (recomendada para iterar)
 
 ```bash
-# 1. Base de datos (solo MySQL, puerto 3307)
+# 1. Base de datos (solo MySQL, puerto 3307). Completar DB_PASSWORD y
+#    MYSQL_ROOT_PASSWORD en el .env de DevOps antes de levantarla.
+cp .env.example .env
 docker compose -f compose.dev.yaml up -d
 
-# 2. Variables de entorno (completar JWT_* y MERCADOPAGO_ACCESS_TOKEN)
+# 2. Variables de entorno (completar DB_PASSWORD igual que en DevOps,
+#    JWT_* y MERCADOPAGO_ACCESS_TOKEN)
 cp MyRacing-Backend/.env.example MyRacing-Backend/.env
 cp MyRacing-Frontend/.env.example MyRacing-Frontend/.env.local
 
@@ -89,7 +92,7 @@ Para bajar la DB: `docker compose -f compose.dev.yaml down`.
 ### (B) Todo en Docker
 
 ```bash
-cp .env.example .env    # completar JWT_* y MERCADOPAGO_ACCESS_TOKEN
+cp .env.example .env    # completar DB_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_* y MERCADOPAGO_ACCESS_TOKEN
 docker compose up --build
 ```
 
@@ -139,7 +142,7 @@ ajustá `DB_PORT` (normalmente 3306) en `MyRacing-Backend/.env`:
 
 ```sql
 CREATE DATABASE myracing;
-CREATE USER 'admin'@'localhost' IDENTIFIED BY 'MiR@cing_2025!';
+CREATE USER 'admin'@'localhost' IDENTIFIED BY '<DB_PASSWORD>';
 GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
 ```
 
@@ -183,8 +186,9 @@ GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
   `failed to get build context app: stat .../MyRacing-Backend: no such file or directory`.
   Descomentá `BACKEND_DIR` y `FRONTEND_DIR` en el `.env` de DevOps.
 - **Credenciales de la DB en el modo A:** `compose.dev.yaml` también lee el
-  `.env` de DevOps. Si cambiás `DB_USER`/`DB_PASSWORD`/`DB_NAME` ahí, tienen
-  que coincidir con los del `.env` del backend.
+  `.env` de DevOps y no arranca sin `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`
+  (no hay contraseñas por defecto versionadas). `DB_USER`/`DB_PASSWORD`/`DB_NAME`
+  tienen que coincidir con los del `.env` del backend.
 - **`docker compose down` pide variables:** sin `-f`, compose lee
   `compose.yaml` y exige el `.env` de DevOps. En el modo A usá siempre
   `-f compose.dev.yaml`.
@@ -248,7 +252,7 @@ Ver `MyRacing-Backend/.env.example` y, para el flujo de pagos,
 | `DB_PORT`            | Puerto MySQL             | `3307`                |
 | `DB_NAME`            | Base de datos            | `myracing`            |
 | `DB_USER`            | Usuario MySQL            | `admin`               |
-| `DB_PASSWORD`        | Contraseña MySQL         | `MiR@cing_2025!`      |
+| `DB_PASSWORD`        | Contraseña MySQL         | - (obligatoria, solo en `.env`) |
 | `JWT_SECRET`         | Secret JWT access        | -                     |
 | `JWT_REFRESH_SECRET` | Secret JWT refresh       | -                     |
 | `URL_FRONTEND`       | URL frontend             | `http://localhost:5173` |

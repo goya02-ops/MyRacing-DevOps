@@ -1,16 +1,17 @@
 # Solo MySQL 8 para desarrollo (modo local: backend y frontend corren con
 # `pnpm dev` en el host). compose.yaml lo incluye para el modo Docker completo.
-# Credenciales desde .env de DevOps; los defaults son los de desarrollo
-# documentados, para que este modo funcione sin crear ningún .env acá.
+# Credenciales desde el .env de DevOps (copiar .env.example): sin defaults
+# versionados, porque el repo es público y una contraseña commiteada queda
+# expuesta para siempre en el historial.
 services:
   mysql:
     image: mysql:8.0
     container_name: myracing_mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password_segura}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en el .env de DevOps (ver .env.example)}
       MYSQL_DATABASE: ${DB_NAME:-myracing}
       MYSQL_USER: ${DB_USER:-admin}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-MiR@cing_2025!}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env de DevOps (ver .env.example)}
     ports:
       - "3307:3306"
     volumes:

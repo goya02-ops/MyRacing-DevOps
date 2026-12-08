@@ -19,6 +19,20 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 | `MyRacing-Backend` | `pnpm lint && pnpm build && pnpm test` (Vitest; `pnpm test:coverage` solo para gate de `main`) |
 | `MyRacing-Frontend` | `pnpm lint && pnpm build && pnpm test` (`lint` es `eslint . --max-warnings 0`; E2E: `pnpm test:e2e`) |
 
+## Seguridad
+
+- Los 3 repos son **públicos**: todo lo commiteado queda expuesto, también en
+  el historial de git.
+- Ningún agente pega, imprime ni escribe en archivos versionados credenciales,
+  tokens o valores de un `.env`. En docs y ejemplos se usan placeholders
+  (`<DB_PASSWORD>`) y el valor real vive en el `.env` correspondiente.
+- `.claude/settings.local.json` es personal y está en `.gitignore`.
+- Permisos de los MCP `railway` y `vercel` (en `.claude/settings.json` y en
+  `permissions` de `opencode.json`, con la misma lista): borrar recursos,
+  cambiar variables, cancelar deploys y restaurar o resetear bases están
+  **denegados**; crear, actualizar, redeployar, promover o hacer rollback
+  **piden confirmación**. Los deploys los decide una persona.
+
 ## Base de datos
 
 - Dos modos de dev (no a la vez, comparten puertos 3000/5173/3307):
@@ -31,7 +45,8 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 - Dev MySQL 8: `docker compose -f compose.dev.yaml up -d` → puerto **3307**
   (CI usa **3306** con MySQL efímera vía step `docker run`, no `services:` —
   GitHub prohíbe `secrets` en service containers; no mezclar).
-  DB `myracing`, user `admin` / `MiR@cing_2025!`.
+  DB `myracing`, user `admin`, contraseña `<DB_PASSWORD>`: el valor real vive
+  solo en el `.env` de DevOps (ignorado por git), nunca en archivos versionados.
 - Los jobs de CI consumen los secrets `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`
   (crear en Settings → Secrets → Actions de cada repo).
 - El backend crea/sincroniza el esquema solo al arrancar (MikroORM
