@@ -6,9 +6,22 @@ agregan convenciones de su repo, y cada `CLAUDE.md` importa este archivo y
 suma lo propio de Claude Code (40 líneas como máximo). Las reglas se escriben
 por rol, no por persona. Este archivo no contiene credenciales.
 
-Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
-`MyRacing-Frontend/` son clones locales de repos GitHub independientes
-(ramas, CI, deploy propios), ignorados por git acá (ver `.gitignore`).
+Repo de **orquestación y docs**. NO es un monorepo: Backend y Frontend son
+repos GitHub independientes (ramas, CI, deploy propios).
+
+## Layout de trabajo
+
+```
+MyRacing/
+├── MyRacing-DevOps/     ← repo propio
+├── MyRacing-Backend/    ← repo propio
+└── MyRacing-Frontend/   ← repo propio
+```
+
+- Carpetas hermanas, cada una con su `.git`. Ningún repo contiene a otro.
+- Cada cambio se commitea en el repo que corresponde, aunque la sesión esté
+  en DevOps.
+- Worktrees en `MyRacing-DevOps/.worktrees/` (ignorado por git).
 
 ## Setup y verificación
 
@@ -88,15 +101,28 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 ## Metodología de trabajo
 
 - Cada issue de GitHub = una tarea chica (1-4 hs), asignada a un integrante.
-- Rama por issue: `feature/<id-tema>` → PR a `develop` → PR a `main` (+tag).
-  Trabajo sin issue (docs, setup, tooling): `chore/<tema>` → PR a `develop`.
+- **Ramas** (detalle en `docs/politica-git/`):
+  - `develop` es la rama de trabajo de Backend y Frontend; `main` es la de
+    releases. Comandos, versiones y stack se verifican contra `develop`. Si
+    `main` queda atrasada, se hace un release antes de tomarla como referencia.
+  - Issue: `feature/<id>-<tema>` → PR a `develop`. Trabajo sin issue (docs,
+    setup, tooling): `chore/<tema>` → PR a `develop`.
+  - Release: PR `develop` → `main` (+ tag `vX.Y.Z`).
+  - DevOps solo tiene `main`: sus ramas van directo en PR contra `main`.
+  - Se borra la rama al mergear. Una vez por mes se limpian las ramas
+    remotas ya mergeadas, incluidas las `claude/*`.
+- **Ninguna sesión hace commit ni push sin que la persona lo pida
+  explícitamente.** Nunca se pushea directo a `develop` ni a `main`.
+- Commits atómicos por paso lógico; mensaje convencional
+  (`feat:`/`fix:`/`test:`/`refactor:`/`chore:`/`docs:`). Cada repo se
+  commitea por separado.
 - Tablero Kanban **MyRacing** (GitHub Projects): cada issue se mueve
   Backlog → Ready → In progress → **In review** (al abrir la PR) → Done (al
   mergear; la issue se cierra a mano). Bloqueadas quedan en Backlog con
   `bloqueada`; al desbloquearlas, sacar la etiqueta y pasarlas a Ready.
-  Detalle en `docs/politica-git/`.
-- CI/CD **automático, sin aprobación humana** (branch protection sin
-  reviewers: los gates deciden).
+
+## Gates, revisión humana y deploy
+
 - **Gates en `develop`**: solo que pasen los tests
   (frontend: Lint/Build/Unit/E2E; backend: Build/Tests).
   **No se mergea a `develop` si fallan.**
@@ -104,11 +130,13 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
   (job `Coverage`, thresholds de vitest, solo corre en PRs/pushes a `main`),
   check `SonarCloud Code Analysis` y job **`Quality Gate (proyecto)`**
   (QG del proyecto completo vía API, no solo el diff del PR).
+- **Revisión humana en `main`**: además de los gates, la PR necesita la
+  aprobación de un integrante distinto del autor. El `juez` complementa esa
+  revisión, no la reemplaza. Configuración de branch protection: ver
+  `docs/politica-git/`.
 - **Deploy**: frontend en Vercel (auto al mergear a `main`); backend vía
-  workflow `Deploy` a Railway (con guard de QG propio).
-  Sin gates verdes no hay merge a `main`, y sin merge no hay deploy.
-- Commits atómicos por paso lógico; mensaje convencional
-  (`feat:`/`fix:`/`test:`/`refactor:`/`chore:`).
+  workflow `Deploy` a Railway (con guard de QG propio). Sin gates verdes y
+  aprobación no hay merge a `main`, y sin merge no hay deploy.
 
 ## Agentes y subagentes (TDD)
 
@@ -248,10 +276,12 @@ nota se borra al cerrar el issue destino.
 
 ## Documentos de detalle
 
-- `MyRacing-Backend/AGENTS.md` — ESM con imports `.js`, entidades
+- `../MyRacing-Backend/AGENTS.md` — ESM con imports `.js`, entidades
   `*.entity.ts` con imports explícitos en `orm.ts`, RequestContext/EM,
   secretos JWT por defecto inseguros, etc.
-- `MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, E2E en CI, MCP `mui`.
+- `../MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, E2E en CI, MCP `mui`.
 - `docs/variables-entorno/mercadopago.md` — pasarela de pagos.
 - `docs/enunciado.md` — consigna del TP.
-- `docs/politica-git/` — Gitflow simplificado.
+- `docs/politica-git/` — Gitflow simplificado y protección de ramas.
+- `docs/contratos/` — contrato OpenAPI. `docs/traspasos/` — notas entre sesiones.
+- `docs/propuesta-flujo-trabajo.md` — registro de la decisión del flujo vigente.

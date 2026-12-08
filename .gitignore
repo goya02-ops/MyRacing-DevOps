@@ -1,10 +1,8 @@
 # MyRacing-DevOps/.gitignore
-# Los sub-proyectos son repositorios Git propios (MyRacing-Backend y
-# MyRacing-Frontend), clonados aquí solo para desarrollo y orquestación local.
-# No se versionan en este repo: cada uno vive y se despliega desde su propio
-# repositorio en GitHub.
-MyRacing-Frontend/
-MyRacing-Backend/
+# Backend y Frontend se clonan como carpetas hermanas (ver README), no acá.
+
+# Worktrees para trabajar dos issues del mismo repo en paralelo
+.worktrees/
 
 # Workspaces del editor
 *.code-workspace

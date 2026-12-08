@@ -7,24 +7,31 @@ Los 3 repositorios del proyecto (`MyRacing-Backend`, `MyRacing-Frontend` y
 
 | Rama | Propósito | Regla |
 |---|---|---|
-| `main` | Estable / release (defensa) | Solo PR desde `develop`. Encaja con tag de release (`vX.Y.Z`). |
-| `develop` | Integración diaria | Rama de trabajo base. Todo `feature/*` la mergea. |
-| `feature/<tema>` | Una tarea por rama | Se crea desde `develop`, se mergea vía PR a `develop`. |
+| `main` | Releases (defensa) | Solo PR desde `develop`, con tag de release (`vX.Y.Z`) y aprobación de un integrante distinto del autor. |
+| `develop` | Rama de trabajo | Integración diaria. Referencia para comandos, versiones y stack. |
+| `feature/<id>-<tema>` | Una issue por rama | Se crea desde `develop`, se mergea vía PR a `develop`. Ej.: `feature/BE-12-paginacion-circuitos`. |
+| `chore/<tema>` | Trabajo sin issue (docs, setup, tooling) | Se crea desde `develop`, PR a `develop`. |
+
+`MyRacing-DevOps` solo tiene `main`: sus ramas (`chore/<tema>` o
+`feature/<id>-<tema>`) van en PR directo contra `main`.
 
 ## Flujo de trabajo
 
 ```
-develop  ──►  feature/<tema>  ──►  PR a develop  ──►  (CI ✓) ──►  merge a develop
+develop  ──►  feature/<id>-<tema>  ──►  PR a develop  ──►  (CI ✓) ──►  merge a develop
                                                                         │
                                                                         ▼
 release: PR develop ──► main  (+ tag vX.Y.Z)  ──►  (CI ✓) ──►  deploy
 ```
 
-1. Crear la feature desde `develop`: `git checkout -b feature/<tema> develop`.
+1. Crear la rama desde `develop`: `git checkout -b feature/<id>-<tema> develop`.
 2. Commits atómicos y descriptivos siguiendo [Conventional Commits](https://www.conventionalcommits.org/)
    (`feat:`, `fix:`, `refactor:`, `chore:`, `ci:`, `docs:`, `test:`).
 3. Abrir PR a `develop`. El pipeline de CI (lint, build, tests) **debe pasar** para mergear.
-4. Para un release: PR `develop` → `main` y crear tag de release.
+4. Para un release: PR `develop` → `main`, aprobación de otro integrante y tag de release.
+5. Al mergear se borra la rama. Una vez por mes se limpian las ramas remotas
+   ya mergeadas, incluidas las `claude/*`.
+6. Ninguna sesión de agente hace commit ni push sin que la persona lo pida.
 
 ## Tablero Kanban
 
@@ -57,10 +64,23 @@ las que quedan libres y pasarlas a **Ready**.
 - **Frontend**: ramas `main` + `develop`, features en `src/features/`, Vitest + Playwright.
 - **DevOps**: solo orquestación y docs; no se despliega.
 
-## Convención de nombres de features
+## Convención de nombres de ramas
 
-- `fix/<descripcion>` — bugfix
-- `feat/<descripcion>` — nueva funcionalidad
-- `refactor/<descripcion>` — refactor
-- `chore/<descripcion>` — mantenimiento/limpieza
-- `test/<descripcion>` — tests
+- `feature/<id>-<tema>`: cualquier issue (funcionalidad, bug, refactor o
+  tests). El tipo de cambio va en el prefijo del commit (`feat:`, `fix:`,
+  `refactor:`, `test:`), no en el nombre de la rama.
+- `chore/<tema>`: trabajo sin issue (docs, setup, tooling).
+- `claude/*`: ramas que crean las sesiones de Claude Code en la nube; siguen
+  las mismas reglas de PR y se limpian igual.
+
+## Protección de ramas
+
+| Rama | Regla |
+| ---- | ----- |
+| `develop` | Sin push directo. Checks de CI obligatorios. Sin aprobación requerida: los gates deciden. |
+| `main` | Sin push directo. Checks de CI, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` obligatorios. **1 aprobación** de un integrante distinto del autor. |
+
+Configuración en GitHub (Settings → Branches o Rulesets de cada repo, para
+`main`): *Require a pull request before merging* con *Required approvals = 1*,
+*Require status checks to pass* con los jobs de CI, y *Automatically delete
+head branches* activado en Settings → General.

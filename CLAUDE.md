@@ -7,11 +7,9 @@ OpenCode). Claude Code la carga con este import:
 
 ## Solo para Claude Code
 
-- **Ubicación de los sub-repos**: en local se clonan dentro de este repo
-  (`MyRacing-DevOps/MyRacing-Backend/`, ignorado por git). En sesiones de
-  Claude Code en la nube se clonan como carpetas hermanas
-  (`../MyRacing-Backend`, `../MyRacing-Frontend`). Antes de usar una ruta,
-  fijate cuál de las dos existe.
+- **Ubicación de los sub-repos**: carpetas hermanas
+  (`../MyRacing-Backend`, `../MyRacing-Frontend`), igual en local y en la
+  nube. Cambios que cruzan repos: sesión acá, con esas carpetas agregadas.
 - **Rama de referencia de los sub-repos**: `develop`. `main` va atrasada
   (pnpm 10, Node 20, scripts de test vacíos): no es un error de los docs.
 - **Roles TDD**: `.claude/agents/` de este repo solo redirige a la definición
