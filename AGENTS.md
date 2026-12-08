@@ -60,6 +60,14 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
   productiva. Los tests del backend requieren MySQL alcanzable
   (`src/shared/orm.ts` conecta al importar).
 
+## Desarrollo con el stack corriendo
+
+- Para integrar en dev no hacen falta mocks entre repos: se levanta el stack
+  real (MySQL con `compose.dev.yaml` + `pnpm dev` en cada repo, o todo en
+  Docker; ver el README).
+- Los mocks quedan para tests unitarios. Los tests de integración y E2E usan
+  el backend real.
+
 ## Frontend
 
 - La API se configura con `VITE_API_BASE_URL` en `.env.local` (default
@@ -159,6 +167,15 @@ Ante la duda entre dos niveles, se usa el más alto.
 - Si una sesión detecta algo que afecta a otro repo (contrato de API, shape
   de errores, auth, pagos), no lo resuelve por su cuenta: deja un traspaso
   con `archivo:línea` y propuesta, y avisa a la persona.
+
+## Contratos entre front y back
+
+- El contrato de la API vive en `docs/contratos/openapi.yaml` de DevOps
+  (reglas y estado en `docs/contratos/README.md`).
+- Todo cambio de contrato va primero en una PR de DevOps contra `main`,
+  **antes** de implementarse en front o back. Una sesión a la vez lo modifica.
+- Los tests de integración de cada repo validan las respuestas contra el
+  contrato (pendiente de implementar, ver el README del contrato).
 
 ## Traspasos entre sesiones
 
