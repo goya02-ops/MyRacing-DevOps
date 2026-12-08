@@ -17,10 +17,13 @@ DEVOPS_APROBACIONES=1
 # Con una rama sin protección, gh imprime el cuerpo del 404 por stdout: se
 # descarta la salida entera si la llamada falla, para no tomarlo como un check.
 checks_actuales() {
-  local salida
-  if salida="$(gh api "repos/$OWNER/$1/branches/$2/protection/required_status_checks" \
+  local repo="$1" rama="$2" salida
+  if ! salida="$(gh api "repos/$OWNER/$repo/branches/$rama/protection/required_status_checks" \
     --jq '.contexts[]' 2>/dev/null)"; then
-    [[ -n "$salida" ]] && printf '%s\n' "$salida"
+    return 0
+  fi
+  if [[ -n "$salida" ]]; then
+    printf '%s\n' "$salida"
   fi
   return 0
 }
