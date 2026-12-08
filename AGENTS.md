@@ -124,27 +124,50 @@ En código existente: tests de caracterización primero, después refactor.
   criterio de veto (un compañero lo entiende en frío).
 - En React, detectar prop drilling es parte del refactor (no opcional):
   props que cruzan 3+ niveles sin usarse → context, composición o query.
-- Pipeline por issue: `tester → programador → tester (re-verifica) → juez`.
-  Si el juez pide cambios: **máximo 3 rondas**, después escala al humano.
+- Qué roles corren depende del nivel del issue (ver "Niveles de proceso").
 - La sesión principal parte el issue, lanza los roles en orden, pushea y
   abre el PR. Los subagentes **no pushean ni crean PRs**.
 - En código (comentarios, títulos/nombres de tests) prohibido referenciar
   issues (`FE-12`, `BE-3`, `#13`): solo en commits, PRs e issues.
 
-## Trabajo multi-chat
+## Niveles de proceso
 
-- **Chat orquestador** (este, parado en DevOps): backlog, prioridades,
-  asignaciones, decisiones que cruzan repos y merges. No implementa.
-- **Chats por repo**: ejecutan las issues de su repo, parados en su raíz,
-  con sus skills. No tocan el otro repo. En cada uno rige el mismo pipeline
-  (orquestador local + `tester → programador → juez`, máximo 3 rondas).
-- **Escalación**: si un agente detecta algo que afecta al otro repo
-  (contrato de API, shape de errores, auth, pagos), lo eleva al orquestador
-  con archivo:línea y propuesta, en vez de resolverlo por su cuenta.
-- **Derivación**: si el orquestador ve que una tarea pertenece a un repo,
-  la deriva a su chat con número de issue.
-- **Regla de oro**: lo que cruce repos se acuerda en el orquestador
-  **antes** de implementarse en los chats.
+La sesión principal asigna el nivel en su primer mensaje del issue y lo deja
+escrito en la descripción de la PR.
+
+| Nivel | Cuándo | Proceso |
+| ----- | ------ | ------- |
+| Completo | Lógica de negocio, pagos, auth, cálculo de carreras, cambios de contrato | `tester` → `programador` → `tester` (re-verifica) → `juez`. Máximo 3 rondas de `juez`, después escala a una persona. |
+| Ligero | CRUD simple, validaciones, ajustes de UI con tests existentes | `tester` → `programador`, con los gates verificados antes de la PR. |
+| Sin pipeline | Docs, configuración, CI, dependencias, estilo sin lógica | Cambio directo, gates verdes y revisión humana. |
+
+Ante la duda entre dos niveles, se usa el más alto.
+
+## Sesiones
+
+- **Una sesión por issue**, abierta en la carpeta del repo que cambia. Si el
+  cambio cruza repos, la sesión se abre en `MyRacing-DevOps/` con los otros
+  repos agregados como carpetas adicionales.
+- Nombre de la sesión: issue + tema (`BE-12 paginación circuitos`).
+- Dos issues del mismo repo en paralelo: cada una en su `git worktree`
+  (en `MyRacing-DevOps/.worktrees/`, ignorado por git). Nunca dos sesiones
+  sobre el mismo árbol de trabajo.
+- Al terminar la PR, se cierra la sesión. No se reutiliza para otro issue.
+- **No hay orquestador entre chats.** Las sesiones no se hablan en vivo: se
+  coordinan con el contrato de la API (ver "Contratos") y con notas de
+  traspaso.
+- Si una sesión detecta algo que afecta a otro repo (contrato de API, shape
+  de errores, auth, pagos), no lo resuelve por su cuenta: deja un traspaso
+  con `archivo:línea` y propuesta, y avisa a la persona.
+
+## Traspasos entre sesiones
+
+Cuando una sesión necesita algo de otra, deja una nota versionada en
+`docs/traspasos/<issue>.md` de DevOps (plantilla en
+`docs/traspasos/README.md`): estado (rama y commit), lo que necesita la otra
+parte (rutas y formatos concretos) y preguntas abiertas. La sesión destino
+la lee antes de empezar, cada pregunta se responde antes de implementar y la
+nota se borra al cerrar el issue destino.
 
 ## Skills
 
