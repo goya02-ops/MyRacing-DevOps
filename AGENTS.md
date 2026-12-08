@@ -1,5 +1,11 @@
 # AGENTS.md - MyRacing DevOps
 
+**Fuente única de la metodología** del equipo, para cualquier herramienta
+(Claude Code, OpenCode u otra). Los `AGENTS.md` de Backend y Frontend solo
+agregan convenciones de su repo, y cada `CLAUDE.md` importa este archivo y
+suma lo propio de Claude Code (40 líneas como máximo). Las reglas se escriben
+por rol, no por persona. Este archivo no contiene credenciales.
+
 Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 `MyRacing-Frontend/` son clones locales de repos GitHub independientes
 (ramas, CI, deploy propios), ignorados por git acá (ver `.gitignore`).
@@ -101,12 +107,16 @@ Repo de **orquestación y docs**. NO es un monorepo: `MyRacing-Backend/` y
 Siempre: test en rojo → código mínimo en verde → refactor → todo verde.
 En código existente: tests de caracterización primero, después refactor.
 
-- Roles (valen para OpenCode o cualquier otra herramienta):
+- Roles (valen para OpenCode o cualquier otra herramienta). Se definen en
+  cada sub-repo, en `.claude/agents/` (Claude Code) y `.opencode/agents/`
+  (OpenCode), con el mismo cuerpo; un test de cada repo falla si difieren.
+  En DevOps, `.claude/agents/` apunta a la definición del repo que cambia.
   - `tester`: escribe **primero** el test que falla (en bugs, el test debe
     exponer el bug). Verifica **ejecutando**, no afirmando.
   - `programador`: código **mínimo** para pasar a verde (sin gold-plating),
     después refactoriza con los tests cuidándolo. Commitea atómico.
-  - `juez`: **solo lectura, no modifica código**. Veta si falla la rúbrica
+  - `juez`: **solo lectura, no modifica código** (sin herramientas de
+    edición; sí puede correr lint, build y tests). Veta si falla la rúbrica
     senior: estructura según el `AGENTS.md` del repo, legibilidad,
     cero hardcodeo, errores explícitos, sin código muerto/duplicación,
     tipado estricto, cambio cubierto por tests, gates verdes.
@@ -116,12 +126,10 @@ En código existente: tests de caracterización primero, después refactor.
   props que cruzan 3+ niveles sin usarse → context, composición o query.
 - Pipeline por issue: `tester → programador → tester (re-verifica) → juez`.
   Si el juez pide cambios: **máximo 3 rondas**, después escala al humano.
-- El orquestador parte el issue, lanza en orden, pushea y abre el PR.
-  Los subagentes **no pushean ni crean PRs**.
+- La sesión principal parte el issue, lanza los roles en orden, pushea y
+  abre el PR. Los subagentes **no pushean ni crean PRs**.
 - En código (comentarios, títulos/nombres de tests) prohibido referenciar
   issues (`FE-12`, `BE-3`, `#13`): solo en commits, PRs e issues.
-- Onboarding: al iniciar un `init` (de skill o de sesión), preguntar a la
-  persona si conoce esta metodología; si no, explicarla antes de arrancar.
 
 ## Trabajo multi-chat
 
@@ -203,7 +211,7 @@ En código existente: tests de caracterización primero, después refactor.
 - `MyRacing-Backend/AGENTS.md` — ESM con imports `.js`, entidades
   `*.entity.ts` con imports explícitos en `orm.ts`, RequestContext/EM,
   secretos JWT por defecto inseguros, etc.
-- `MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, FE-15/FE-16.
+- `MyRacing-Frontend/AGENTS.md` — `apiClient.ts`, features/hooks, E2E en CI, MCP `mui`.
 - `docs/variables-entorno/mercadopago.md` — pasarela de pagos.
 - `docs/enunciado.md` — consigna del TP.
 - `docs/politica-git/` — Gitflow simplificado.
