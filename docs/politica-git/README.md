@@ -82,7 +82,7 @@ las que quedan libres y pasarlas a **Ready**.
 | ---- | ---- | ------------ | ------------------- |
 | Backend, Frontend | `develop` | 1 | Los de CI de la rama |
 | Backend, Frontend | `main` | 2 | CI, `Coverage`, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` |
-| DevOps | `main` | 1 | Ninguno todavía (gitleaks llega en la fase de CI) |
+| DevOps | `main` | 0 | Ninguno todavía (gitleaks llega en la fase de CI) |
 
 En todas las ramas protegidas:
 
@@ -96,7 +96,8 @@ En todas las ramas protegidas:
 
 Consecuencia: GitHub no deja aprobar un PR propio, y los PRs que abren las
 sesiones de agentes salen con la cuenta de quien las pidió. Esa persona
-necesita a otro integrante (a dos, en `main` de Backend y Frontend).
+necesita a otro integrante en `develop` y a dos en `main` de Backend y
+Frontend. En DevOps mergea sola.
 
 `scripts/proteger-main.sh` aplica esta configuración (conserva los checks
 obligatorios que ya tiene cada rama) y activa *Automatically delete head

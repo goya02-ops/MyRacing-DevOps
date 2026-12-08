@@ -2,7 +2,8 @@
 # Protección de ramas decidida el 2026-12-08 (docs/politica-git/README.md):
 # - Backend y Frontend: `main` con 2 aprobaciones y `develop` con 1, siempre
 #   de integrantes distintos del autor.
-# - DevOps: `main` (su única rama de trabajo) con 1 aprobación.
+# - DevOps: `main` (su única rama de trabajo) con PR obligatorio y sin
+#   aprobación obligatoria.
 # En todas: sin bypass de administradores, las aprobaciones se descartan con
 # commits nuevos, sin force push ni borrado, y se conservan los checks
 # obligatorios que ya tiene la rama. En los 3 repos: auto-merge desactivado y
@@ -11,7 +12,7 @@
 # de protección está bloqueada). Uso: bash scripts/proteger-main.sh
 set -euo pipefail
 OWNER=goya02-ops
-DEVOPS_APROBACIONES=1
+DEVOPS_APROBACIONES=0
 
 # Lista, una por línea, los checks obligatorios actuales de la rama (vacío si no tiene).
 # Con una rama sin protección, gh imprime el cuerpo del 404 por stdout: se

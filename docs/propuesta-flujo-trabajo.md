@@ -162,7 +162,7 @@ Cualquiera de los cuatro integrantes puede aprobar. No hay rotación ni revisor 
 - `develop`: 1 aprobación requerida, checks obligatorios, sin bypass para administradores.
 - `main`: 2 aprobaciones requeridas, checks obligatorios, sin bypass para administradores.
 - En ambas ramas, descartar las aprobaciones cuando llegan commits nuevos al PR.
-- DevOps solo tiene `main`, que funciona como su rama de trabajo: 1 aprobación, sin bypass para administradores, con el mismo descarte de aprobaciones.
+- DevOps solo tiene `main`, que funciona como su rama de trabajo: PR obligatorio sin aprobación requerida (aclarado por el responsable el 2026-12-08) y sin bypass para administradores.
 
 **Checks obligatorios:** cada uno figura como required en la branch protection del repo que corresponda. Un check que no corre en una rama bloquea el PR para siempre, así que cada uno se ejecuta en las ramas donde es obligatorio.
 
