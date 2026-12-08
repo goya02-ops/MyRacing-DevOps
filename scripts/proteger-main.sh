@@ -14,9 +14,15 @@ OWNER=goya02-ops
 DEVOPS_APROBACIONES=1
 
 # Lista, una por línea, los checks obligatorios actuales de la rama (vacío si no tiene).
+# Con una rama sin protección, gh imprime el cuerpo del 404 por stdout: se
+# descarta la salida entera si la llamada falla, para no tomarlo como un check.
 checks_actuales() {
-  gh api "repos/$OWNER/$1/branches/$2/protection/required_status_checks" \
-    --jq '.contexts[]' 2>/dev/null || true
+  local salida
+  if salida="$(gh api "repos/$OWNER/$1/branches/$2/protection/required_status_checks" \
+    --jq '.contexts[]' 2>/dev/null)"; then
+    [[ -n "$salida" ]] && printf '%s\n' "$salida"
+  fi
+  return 0
 }
 
 proteger() {
