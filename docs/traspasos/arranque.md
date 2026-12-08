@@ -69,14 +69,14 @@ Qué quedó hecho, por fase:
    el default ya apunta a `../MyRacing-*`. Si `.git/info/exclude` de DevOps
    excluye `.claude/`, sacar esa línea (ahora hay archivos versionados ahí y
    el personal ya está en `.gitignore`).
-3. **Protección de `main`** en los 3 repos: no se activó. Las PRs que abren
-   las sesiones de Claude salen con la cuenta de quien las pide, y GitHub no
-   deja aprobar una PR propia: con "1 aprobación sin bypass", cada merge a
-   `main` depende de otro integrante. Decidir entre activarla tal cual o
-   permitir bypass de administradores para emergencias. Detalle en
-   `docs/politica-git/README.md`.
-4. **Borrar ramas al mergear**: activar *Automatically delete head branches*
-   (Settings → General) en los 3 repos.
+3. **Protección de `main` y borrado de ramas**: decidido el 2026-12-08,
+   1 aprobación de otro integrante **con bypass de administradores** (las
+   PRs que abren las sesiones salen con la cuenta de quien las pide y
+   GitHub no deja aprobar la propia). Desde la nube la API de protección
+   está bloqueada: correr `scripts/proteger-main.sh` (con `gh` autenticado
+   como admin). Mantiene los checks obligatorios actuales, pasa las
+   aprobaciones a 1, desactiva `enforce_admins`, protege `main` de DevOps y
+   activa el borrado automático de ramas en los 3 repos.
 5. **Verificar los permisos de MCP**: los nombres de herramientas de
    `railway` y `vercel` en `.claude/settings.json` salen de los servers
    remotos actuales. Con `/mcp` (Claude Code) o `/mcps` (OpenCode),
