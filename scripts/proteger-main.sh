@@ -1,33 +1,55 @@
 #!/usr/bin/env bash
-# Protección de main decidida el 2026-12-08: 1 aprobación de otro integrante,
-# con bypass para administradores (enforce_admins desactivado), y borrado
-# automático de ramas al mergear. Requiere `gh` autenticado como admin.
-# Uso: bash proteger-main.sh
+# Protección de ramas decidida el 2026-12-08 (docs/politica-git/README.md):
+# - Backend y Frontend: `main` con 2 aprobaciones y `develop` con 1, siempre
+#   de integrantes distintos del autor.
+# - DevOps: `main` (su única rama de trabajo) con 1 aprobación.
+# En todas: sin bypass de administradores, las aprobaciones se descartan con
+# commits nuevos, sin force push ni borrado, y se conservan los checks
+# obligatorios que ya tiene la rama. En los 3 repos: auto-merge desactivado y
+# borrado automático de la rama al mergear.
+# Lo corre una persona con `gh` autenticado como admin (desde la nube la API
+# de protección está bloqueada). Uso: bash scripts/proteger-main.sh
 set -euo pipefail
 OWNER=goya02-ops
+DEVOPS_APROBACIONES=1
+
+# Lista, una por línea, los checks obligatorios actuales de la rama (vacío si no tiene).
+checks_actuales() {
+  gh api "repos/$OWNER/$1/branches/$2/protection/required_status_checks" \
+    --jq '.contexts[]' 2>/dev/null || true
+}
+
+proteger() {
+  local repo="$1" rama="$2" aprobaciones="$3"
+  local args=(
+    -F enforce_admins=true
+    -F restrictions=null
+    -F allow_force_pushes=false
+    -F allow_deletions=false
+    -F "required_pull_request_reviews[required_approving_review_count]=$aprobaciones"
+    -F "required_pull_request_reviews[dismiss_stale_reviews]=true"
+  )
+  local checks=()
+  mapfile -t checks < <(checks_actuales "$repo" "$rama")
+  if ((${#checks[@]} == 0)); then
+    args+=(-F required_status_checks=null)
+  else
+    args+=(-F "required_status_checks[strict]=true")
+    for check in "${checks[@]}"; do
+      args+=(-f "required_status_checks[contexts][]=$check")
+    done
+  fi
+  gh api -X PUT "repos/$OWNER/$repo/branches/$rama/protection" "${args[@]}" \
+    --jq "\"$repo/$rama: \(.required_pull_request_reviews.required_approving_review_count) aprobaciones, admins sin bypass = \(.enforce_admins.enabled), checks = \(.required_status_checks.contexts // [] | join(\", \"))\""
+}
 
 for repo in MyRacing-Backend MyRacing-Frontend; do
-  echo "== $repo"
-  # Conserva los checks obligatorios actuales; solo cambia las aprobaciones.
-  gh api -X PATCH "repos/$OWNER/$repo/branches/main/protection/required_pull_request_reviews" \
-    -F required_approving_review_count=1 --jq '"aprobaciones requeridas: \(.required_approving_review_count)"'
-  gh api -X DELETE "repos/$OWNER/$repo/branches/main/protection/enforce_admins" --silent \
-    && echo "bypass de admin: habilitado"
+  proteger "$repo" main 2
+  proteger "$repo" develop 1
 done
-
-echo "== MyRacing-DevOps (sin protección previa)"
-gh api -X PUT "repos/$OWNER/MyRacing-DevOps/branches/main/protection" --input - --jq '"aprobaciones requeridas: \(.required_pull_request_reviews.required_approving_review_count)"' <<'JSON'
-{
-  "required_status_checks": null,
-  "enforce_admins": false,
-  "required_pull_request_reviews": { "required_approving_review_count": 1 },
-  "restrictions": null,
-  "allow_force_pushes": false,
-  "allow_deletions": false
-}
-JSON
+proteger MyRacing-DevOps main "$DEVOPS_APROBACIONES"
 
 for repo in MyRacing-DevOps MyRacing-Backend MyRacing-Frontend; do
-  gh api -X PATCH "repos/$OWNER/$repo" -F delete_branch_on_merge=true \
-    --jq '"\(.name): borrar rama al mergear = \(.delete_branch_on_merge)"'
+  gh api -X PATCH "repos/$OWNER/$repo" -F delete_branch_on_merge=true -F allow_auto_merge=false \
+    --jq '"\(.name): borrar rama al mergear = \(.delete_branch_on_merge), auto-merge = \(.allow_auto_merge)"'
 done

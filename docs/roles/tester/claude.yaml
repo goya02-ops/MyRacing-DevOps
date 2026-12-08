@@ -1,0 +1,4 @@
+name: tester
+description: Escribe tests primero (TDD en rojo) y verifica ejecutando. Rol del pipeline TDD de MyRacing.
+tools: Read, Grep, Glob, Bash, Edit, Write
+model: inherit

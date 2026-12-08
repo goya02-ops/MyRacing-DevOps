@@ -1,0 +1,9 @@
+description: Implementa el código mínimo (fase verde + refactor de TDD) y commitea
+mode: subagent
+permissions:
+  - action: shell
+    resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "gh pr *"
+    effect: deny
