@@ -1,6 +1,6 @@
 # Propuesta de cambios al flujo de trabajo
 
-**Estado:** APROBADA el 2026-12-08, con las decisiones de la sección 14. Reemplaza las secciones que contradiga de los `AGENTS.md` y `CLAUDE.md`; las reglas vigentes quedan escritas en el `AGENTS.md` raíz, que es la fuente para trabajar. Este documento queda como registro de la decisión.
+**Estado:** APROBADA el 2026-12-08, con las decisiones de la sección 14. Reemplaza las secciones que contradiga de los `AGENTS.md` y `CLAUDE.md`; la metodología vigente vive en el `AGENTS.md` de cada sub-repo, que es la fuente para trabajar. Este documento queda como registro de la decisión.
 
 ## 1. Objetivo
 
@@ -47,11 +47,12 @@ La sesión principal asigna el nivel en el primer mensaje del issue y lo deja es
 
 ## 6. Sesiones
 
-- **Una sesión por issue**, abierta en la carpeta del repo que cambia. Si el cambio cruza repos, la sesión se abre en la raíz de DevOps.
+- **Una sesión por issue**, abierta en la carpeta del repo que cambia.
+- Un cambio que cruza repos se divide en dos issues: primero el del backend (contrato e implementación), después el del front (copia del contrato y consumo). El issue del front queda bloqueado por el del backend. Cada uno se trabaja en su sesión, en la carpeta de su repo.
 - Nombre de la sesión: número de issue + tema (`BE-12 paginación circuitos`).
 - Dos issues en el mismo repo en paralelo: `git worktree` en una carpeta distinta. Nunca dos sesiones sobre el mismo árbol de trabajo.
 - Al terminar el PR, cerrar la sesión. No reutilizar sesiones para otros issues.
-- Sin orquestador manual entre chats. La coordinación se hace con los artefactos de las secciones 7 y 8.
+- Sin orquestador manual entre chats. La coordinación se hace con el contrato (secciones 7 y 8).
 
 ## 7. Contratos entre front y back
 
@@ -63,24 +64,14 @@ La sesión principal asigna el nivel en el primer mensaje del issue y lo deja es
 - Los tests de integración de cada repo validan las respuestas contra su contrato (el front, contra la copia). Si una respuesta se desvía, el test falla.
 - El contrato lo modifica una sesión a la vez. Si dos issues tocan la misma ruta, se coordina en el PR del backend.
 
-## 8. Traspasos entre sesiones
+## 8. Comunicación entre back y front
 
-Las sesiones no se comunican en vivo. Cuando una sesión necesita algo de otra, deja una nota versionada en `docs/traspasos/<issue>.md`:
+*Actualizada el 2026-12-09: reemplaza a las notas de traspaso.*
 
-```markdown
-# Traspaso: <issue origen> → <issue destino>
-
-## Estado
-- Qué está hecho, rama y commit.
-
-## Lo que necesita la otra parte
-- Puntos concretos, con rutas y formatos.
-
-## Preguntas abiertas
-- Cada pregunta tiene que tener una respuesta antes de implementar.
-```
-
-La sesión destino lee la nota antes de empezar. Las notas se borran al cerrar el issue destino.
+- El único canal entre backend y front es el contrato.
+- Todo lo que el front necesita saber del backend está en `docs/contrato/openapi.yaml`, incluidos errores y códigos de estado.
+- No hay archivos de traspaso, ni comentarios ni mensajes entre sesiones.
+- Si una duda no se resuelve con el contrato, la decide una persona y el resultado se escribe en el contrato.
 
 ## 9. Desarrollo con stack corriendo
 
@@ -127,7 +118,7 @@ Un issue está terminado cuando se cumplen todas estas condiciones:
 2. Todos los checks obligatorios pasaron en el PR, antes del merge.
 3. La rama del PR se borra al mergear. Se configura en GitHub con "Automatically delete head branches" en ambos repos.
 4. El worktree local se elimina, si el issue se trabajó con `git worktree`.
-5. El contrato en `docs/contratos/openapi.yaml` refleja el cambio en `develop`, si el issue lo modificó.
+5. El contrato en `docs/contrato/openapi.yaml` del backend refleja el cambio en `develop`, si el issue lo modificó, y la copia del front está actualizada si el PR del front consume ese cambio.
 6. La nota de traspaso se borra, si el issue tenía una.
 7. La issue está cerrada y movida a Done en el Kanban por la persona que mergeó.
 
@@ -224,7 +215,7 @@ MyRacing/
 ```
 
 - Las sesiones se abren en la carpeta del repo que cambia, una por issue.
-- Cambios que cruzan repos: sesión en `MyRacing-DevOps/` con los otros dos repos agregados como carpetas adicionales (verificar que la app lo permita).
+- Un cambio que cruza repos se divide en dos issues, primero backend y después front, cada uno en su sesión y en la carpeta de su repo (sección 6).
 - Cada cambio se commitea en el repo que corresponde.
 - Worktrees en `MyRacing-DevOps/.worktrees/`, ignorado por `.gitignore`.
 - Los sub-repos ya no se ignoran desde DevOps: se eliminan la regla de `.gitignore` y la nota del `CLAUDE.md` sobre dos ubicaciones.
