@@ -148,7 +148,7 @@ Un issue está terminado cuando se cumplen todas estas condiciones:
 
 **Aprobaciones requeridas:**
 
-- **`develop`:** una aprobación de un integrante distinto del autor.
+- **`develop`:** sin aprobación de un compañero; alcanza con los checks en verde (aclarado por el responsable el 2026-12-08). La aprobación es para el release.
 - **`main`:** dos aprobaciones de integrantes distintos del autor.
 
 Cualquiera de los cuatro integrantes puede aprobar. No hay rotación ni revisor asignado.
@@ -159,9 +159,9 @@ Cualquiera de los cuatro integrantes puede aprobar. No hay rotación ni revisor 
 
 **Branch protection (Backend y Frontend):**
 
-- `develop`: 1 aprobación requerida, checks obligatorios, sin bypass para administradores.
+- `develop`: PR obligatorio sin aprobaciones requeridas, checks obligatorios, sin bypass para administradores.
 - `main`: 2 aprobaciones requeridas, checks obligatorios, sin bypass para administradores.
-- En ambas ramas, descartar las aprobaciones cuando llegan commits nuevos al PR.
+- En `main`, descartar las aprobaciones cuando llegan commits nuevos al PR.
 - DevOps solo tiene `main`, que funciona como su rama de trabajo: PR obligatorio sin aprobación requerida (aclarado por el responsable el 2026-12-08) y sin bypass para administradores.
 
 **Checks obligatorios:** cada uno figura como required en la branch protection del repo que corresponda. Un check que no corre en una rama bloquea el PR para siempre, así que cada uno se ejecuta en las ramas donde es obligatorio.
@@ -225,7 +225,7 @@ MyRacing/
 
 1. **Repo público.** La credencial de MySQL se rota de inmediato (sección 2).
 2. **Equipo de 4 integrantes.** Cualquiera puede aprobar un PR, salvo su autor.
-   - `develop`: una aprobación, y cualquier integrante puede mergear con el botón.
+   - `develop`: sin aprobación de un compañero (aclarado el 2026-12-08); se mergea con el botón cuando los checks están en verde.
    - `main`: dos aprobaciones de integrantes distintos del autor.
    - Merge manual, sin auto-merge. Ningún agente ni el CI mergea.
    - Las aprobaciones se descartan cuando llegan commits nuevos al PR.

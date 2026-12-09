@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Protección de ramas decidida el 2026-12-08 (docs/politica-git/README.md):
-# - Backend y Frontend: `main` con 2 aprobaciones y `develop` con 1, siempre
-#   de integrantes distintos del autor.
+# - Backend y Frontend: `main` (releases) con 2 aprobaciones de integrantes
+#   distintos del autor; `develop` con PR obligatorio y sin aprobación.
 # - DevOps: `main` (su única rama de trabajo) con PR obligatorio y sin
 #   aprobación obligatoria.
 # En todas: sin bypass de administradores, las aprobaciones se descartan con
@@ -55,7 +55,7 @@ proteger() {
 
 for repo in MyRacing-Backend MyRacing-Frontend; do
   proteger "$repo" main 2
-  proteger "$repo" develop 1
+  proteger "$repo" develop 0
 done
 proteger MyRacing-DevOps main "$DEVOPS_APROBACIONES"
 

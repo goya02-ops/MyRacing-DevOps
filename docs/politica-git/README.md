@@ -28,7 +28,7 @@ release: PR develop ──► main  (+ tag vX.Y.Z)  ──►  (CI ✓) ──�
 2. Commits atómicos y descriptivos siguiendo [Conventional Commits](https://www.conventionalcommits.org/)
    (`feat:`, `fix:`, `refactor:`, `chore:`, `ci:`, `docs:`, `test:`).
 3. Abrir PR a `develop` como draft; pasarlo a listo con los checks en verde.
-   Necesita los checks verdes y 1 aprobación de otro integrante.
+   Necesita los checks verdes; no hace falta aprobación de un compañero.
 4. Para un release: PR `develop` → `main`, 2 aprobaciones de otros integrantes y tag de release.
    Orden: primero el backend, después el frontend.
 5. Al mergear se borra la rama. Una vez por mes se limpian las ramas remotas
@@ -80,7 +80,7 @@ las que quedan libres y pasarlas a **Ready**.
 
 | Repo | Rama | Aprobaciones | Checks obligatorios |
 | ---- | ---- | ------------ | ------------------- |
-| Backend, Frontend | `develop` | 1 | Los de CI de la rama |
+| Backend, Frontend | `develop` | 0 | Los de CI de la rama |
 | Backend, Frontend | `main` | 2 | CI, `Coverage`, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` |
 | DevOps | `main` | 0 | Ninguno todavía (gitleaks llega en la fase de CI) |
 
@@ -95,9 +95,10 @@ En todas las ramas protegidas:
 - Merge manual con el botón de GitHub; auto-merge desactivado en los 3 repos.
 
 Consecuencia: GitHub no deja aprobar un PR propio, y los PRs que abren las
-sesiones de agentes salen con la cuenta de quien las pidió. Esa persona
-necesita a otro integrante en `develop` y a dos en `main` de Backend y
-Frontend. En DevOps mergea sola.
+sesiones de agentes salen con la cuenta de quien las pidió. La aprobación
+de compañeros solo se pide en el release: dos en `main` de Backend y
+Frontend. En `develop` y en DevOps la persona mergea sola con los checks en
+verde.
 
 `scripts/proteger-main.sh` aplica esta configuración (conserva los checks
 obligatorios que ya tiene cada rama) y activa *Automatically delete head
