@@ -82,12 +82,12 @@ otro.
 ### (A) Local por consola (recomendada para iterar)
 
 ```bash
-# 1. Base de datos (solo MySQL, puerto 3307). Completar DB_PASSWORD y
+# 1. Base de datos (solo MySQL, puerto 3307). Completar DB_USER, DB_PASSWORD y
 #    MYSQL_ROOT_PASSWORD en el .env de DevOps antes de levantarla.
 cp .env.example .env
 docker compose -f compose.dev.yaml up -d
 
-# 2. Variables de entorno (completar DB_PASSWORD igual que en DevOps,
+# 2. Variables de entorno (DB_USER y DB_PASSWORD iguales que en DevOps,
 #    JWT_* y MERCADOPAGO_ACCESS_TOKEN)
 cp ../MyRacing-Backend/.env.example ../MyRacing-Backend/.env
 cp ../MyRacing-Frontend/.env.example ../MyRacing-Frontend/.env.local
@@ -108,7 +108,7 @@ Para bajar la DB: `docker compose -f compose.dev.yaml down`.
 ### (B) Todo en Docker
 
 ```bash
-cp .env.example .env    # completar DB_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_* y MERCADOPAGO_ACCESS_TOKEN
+cp .env.example .env    # completar DB_USER, DB_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_* y MERCADOPAGO_ACCESS_TOKEN
 docker compose up --build
 ```
 
@@ -158,8 +158,8 @@ ajustá `DB_PORT` (normalmente 3306) en `../MyRacing-Backend/.env`:
 
 ```sql
 CREATE DATABASE myracing;
-CREATE USER 'admin'@'localhost' IDENTIFIED BY '<DB_PASSWORD>';
-GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
+CREATE USER '<DB_USER>'@'localhost' IDENTIFIED BY '<DB_PASSWORD>';
+GRANT ALL PRIVILEGES ON myracing.* TO '<DB_USER>'@'localhost';
 ```
 
 ### Problemas comunes
@@ -168,11 +168,30 @@ GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
   sub-repos estén en `develop` y actualizados:
   `git -C ../MyRacing-Backend switch develop && git -C ../MyRacing-Backend pull`
   (ídem frontend). `main` va muy atrás de `develop`.
-- **La DB rechaza la contraseña / el contenedor nunca queda healthy:** el
-  volumen guarda las credenciales con que se creó la primera vez. Si cambiaste
-  `DB_*` o venís de una versión vieja, recrealo con `docker compose down -v`
-  (`docker compose -f compose.dev.yaml down -v` en el modo A; **borra los
-  datos de la DB**) y volvé a levantar.
+- **La DB rechaza la contraseña / el contenedor nunca queda healthy:** MySQL
+  crea el usuario y las contraseñas solo la primera vez, al inicializar el
+  volumen; después ignora `DB_USER`, `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`.
+  Si los cambiaste en el `.env` (o venís de una versión con otro usuario,
+  como `admin`), cambiar el `.env` no alcanza. Dos salidas:
+  - **Conservar los datos:** aplicar el cambio dentro de MySQL. Entrá como
+    root con `docker exec -it myracing_mysql mysql -uroot -p` (pide la
+    contraseña root con que se creó el volumen) y corré, según el caso:
+    ```sql
+    -- Mismo usuario, contraseña nueva:
+    ALTER USER '<DB_USER>'@'%' IDENTIFIED BY '<DB_PASSWORD>';
+    -- Usuario nuevo (por ejemplo de admin a adminMyRacing):
+    CREATE USER '<DB_USER>'@'%' IDENTIFIED BY '<DB_PASSWORD>';
+    GRANT ALL PRIVILEGES ON myracing.* TO '<DB_USER>'@'%';
+    DROP USER 'admin'@'%';
+    -- Root con contraseña nueva:
+    ALTER USER 'root'@'%' IDENTIFIED BY '<MYSQL_ROOT_PASSWORD>';
+    ALTER USER 'root'@'localhost' IDENTIFIED BY '<MYSQL_ROOT_PASSWORD>';
+    ```
+    Tipeá los valores reales solo en esa consola, nunca en archivos
+    versionados.
+  - **Empezar de cero:** recrear el volumen con `docker compose down -v`
+    (`docker compose -f compose.dev.yaml down -v` en el modo A; **borra los
+    datos de la DB**) y volver a levantar.
 - **Falta `MERCADOPAGO_ACCESS_TOKEN`:** el backend no arranca sin él (en
   Docker, compose corta antes con un aviso). Exportalo en tu shell o ponelo en
   el `.env` que corresponda con el token de tu cuenta de **prueba**; con un
@@ -203,8 +222,8 @@ GRANT ALL PRIVILEGES ON myracing.* TO 'admin'@'localhost';
   Movelos a la carpeta padre o definí `BACKEND_DIR` y `FRONTEND_DIR` en el
   `.env` de DevOps.
 - **Credenciales de la DB en el modo A:** `compose.dev.yaml` también lee el
-  `.env` de DevOps y no arranca sin `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`
-  (no hay contraseñas por defecto versionadas). `DB_USER`/`DB_PASSWORD`/`DB_NAME`
+  `.env` de DevOps y no arranca sin `DB_USER`, `DB_PASSWORD` y
+  `MYSQL_ROOT_PASSWORD` (no hay credenciales por defecto versionadas). `DB_USER`/`DB_PASSWORD`/`DB_NAME`
   tienen que coincidir con los del `.env` del backend.
 - **`docker compose down` pide variables:** sin `-f`, compose lee
   `compose.yaml` y exige el `.env` de DevOps. En el modo A usá siempre
@@ -268,7 +287,7 @@ Ver `../MyRacing-Backend/.env.example` y, para el flujo de pagos,
 | `DB_HOST`            | Host MySQL               | `localhost`           |
 | `DB_PORT`            | Puerto MySQL             | `3307`                |
 | `DB_NAME`            | Base de datos            | `myracing`            |
-| `DB_USER`            | Usuario MySQL            | `admin`               |
+| `DB_USER`            | Usuario MySQL            | - (obligatoria, ej. `adminMyRacing`) |
 | `DB_PASSWORD`        | Contraseña MySQL         | - (obligatoria, solo en `.env`) |
 | `JWT_SECRET`         | Secret JWT access        | -                     |
 | `JWT_REFRESH_SECRET` | Secret JWT refresh       | -                     |

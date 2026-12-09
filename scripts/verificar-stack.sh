@@ -4,8 +4,8 @@
 # DB y frontend sirviendo la SPA. Sale != 0 si algo falla.
 #
 # Uso: scripts/verificar-stack.sh
-# Variables: DB_PASSWORD obligatoria (del .env de DevOps o exportada); opcionales
-# BACKEND_URL, FRONTEND_URL, DB_CONTAINER, DB_USER, DB_NAME, DB_PORT,
+# Variables: DB_USER y DB_PASSWORD obligatorias (del .env de DevOps o
+# exportadas); opcionales BACKEND_URL, FRONTEND_URL, DB_CONTAINER, DB_NAME, DB_PORT,
 # VERIFICAR_TIMEOUT (segundos).
 set -euo pipefail
 
@@ -38,7 +38,7 @@ cargar_env_devops
 BACKEND_URL="${BACKEND_URL:-http://localhost:3000}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:5173}"
 DB_CONTAINER="${DB_CONTAINER:-myracing_mysql}"
-DB_USER="${DB_USER:-admin}"
+DB_USER="${DB_USER:?Falta DB_USER: definila en el .env de DevOps o exportala}"
 DB_PASSWORD="${DB_PASSWORD:?Falta DB_PASSWORD: definila en el .env de DevOps o exportala}"
 DB_NAME="${DB_NAME:-myracing}"
 DB_PORT="${DB_PORT:-3307}"
