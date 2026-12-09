@@ -10,7 +10,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en el .env de DevOps (ver .env.example)}
       MYSQL_DATABASE: ${DB_NAME:-myracing}
-      MYSQL_USER: ${DB_USER:-admin}
+      MYSQL_USER: ${DB_USER:?Falta DB_USER en el .env de DevOps (ver .env.example)}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env de DevOps (ver .env.example)}
     ports:
       - "3307:3306"

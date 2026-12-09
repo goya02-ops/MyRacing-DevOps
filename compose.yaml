@@ -27,7 +27,7 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-myracing}
-      DB_USER: ${DB_USER:-admin}
+      DB_USER: ${DB_USER:?Falta DB_USER en el .env de DevOps (ver .env.example)}
       DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el .env de DevOps (ver .env.example)}
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env de DevOps (ver .env.example)}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Falta JWT_REFRESH_SECRET en .env de DevOps (ver .env.example)}

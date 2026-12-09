@@ -64,8 +64,10 @@ MyRacing/
 - Dev MySQL 8: `docker compose -f compose.dev.yaml up -d` → puerto **3307**
   (CI usa **3306** con MySQL efímera vía step `docker run`, no `services:` —
   GitHub prohíbe `secrets` en service containers; no mezclar).
-  DB `myracing`, user `admin`, contraseña `<DB_PASSWORD>`: el valor real vive
+  DB `myracing`, usuario `<DB_USER>` (ej. `adminMyRacing`), contraseña
+  `<DB_PASSWORD>` y root `<MYSQL_ROOT_PASSWORD>`: los valores reales viven
   solo en el `.env` de DevOps (ignorado por git), nunca en archivos versionados.
+  Con un volumen ya creado, cambiar el `.env` no alcanza (ver README).
 - Los jobs de CI consumen los secrets `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD`
   (crear en Settings → Secrets → Actions de cada repo).
 - El backend crea/sincroniza el esquema solo al arrancar (MikroORM
