@@ -4,6 +4,10 @@ Repositorio de orquestación que coordina los dos sub-proyectos de MyRacing:
 la API REST (backend) y la SPA (frontend), junto con la documentación del
 trabajo práctico.
 
+La metodología de trabajo de Backend y Frontend está en el `AGENTS.md` de cada
+uno. Este repo solo cubre Docker, scripts e infraestructura, además de la
+documentación del TP.
+
 ## Estructura del Proyecto
 
 El proyecto está dividido en **3 repositorios Git separados**, cada uno con su
@@ -14,23 +18,20 @@ padre `MyRacing/`. Cada uno tiene su propio `.git` y ninguno contiene a otro:
 
 ```
 MyRacing/
-├── MyRacing-DevOps/              ← este repo (orquestación y docs)
-│   ├── AGENTS.md                 # Metodología, gates y convenciones (fuente única)
-│   ├── CLAUDE.md                 # Lo propio de Claude Code (importa AGENTS.md)
+├── MyRacing-DevOps/              ← este repo (infraestructura y docs)
+│   ├── AGENTS.md                 # Docker, scripts, variables de entorno y MCPs de este repo
+│   ├── CLAUDE.md                 # Para Claude Code (importa AGENTS.md)
 │   ├── compose.dev.yaml          # Solo MySQL 8 para desarrollo (opción A)
 │   ├── compose.yaml              # Stack completo en Docker (opción B, incluye compose.dev.yaml)
 │   ├── .env.example              # Variables de los dos modos (copiar como .env)
 │   ├── docker/dev.Dockerfile     # Imagen de desarrollo (backend y frontend)
 │   ├── scripts/verificar-stack.sh # Verifica que el stack levantado responde
-│   ├── scripts/generar-agentes.sh # Genera los roles TDD en Backend y Frontend
 │   ├── opencode.json / .mcp.json # MCPs del equipo (OpenCode / Claude Code), sin secretos
 │   ├── .claude/settings.json     # Permisos compartidos (MCP de deploy restringidos)
 │   └── docs/
 │       ├── enunciado.md          # Consigna del trabajo práctico
-│       ├── contratos/            # Contrato OpenAPI entre front y back
-│       ├── traspasos/            # Notas entre sesiones de trabajo
-│       ├── roles/                # Fuente de los roles TDD (tester, programador, juez)
-│       ├── propuesta-flujo-trabajo.md  # Decisión del flujo de trabajo vigente
+│       ├── contratos/            # Contrato OpenAPI, pendiente de pasar al backend
+│       ├── propuesta-flujo-trabajo.md  # Registro de las decisiones sobre el flujo
 │       ├── variables-entorno/    # Variables de entorno (Mercado Pago)
 │       └── diagramas/  minutas/  politica-git/
 ├── MyRacing-Backend/             → goya02-ops/MyRacing-Backend
@@ -264,7 +265,7 @@ pnpm test:e2e       # E2E (Playwright, necesita backend + MySQL)
 - **E2E** vive en el pipeline del **frontend** y levanta el backend real + MySQL
   de forma efímera en CI.
 - **Gates de `main`**: además de los tests, cobertura total ≥80% y Quality
-  Gate de SonarCloud (detalle en `AGENTS.md`).
+  Gate de SonarCloud (detalle en el `AGENTS.md` de cada sub-repo).
 - **Deploy del frontend**: Vercel publica `main` automáticamente (integración
   Git). El workflow `Deploy` del frontend solo audita el Quality Gate
   post-merge.
@@ -325,7 +326,7 @@ muestra el error.
 
 ## Política de Ramas
 
-Gitflow simplificado (detalle en `docs/politica-git/` y en `AGENTS.md`):
+Gitflow simplificado (detalle en `docs/politica-git/` y en el `AGENTS.md` de cada sub-repo):
 - `main` = releases (defensa); `develop` = rama de trabajo de Backend y Frontend.
 - Issue: `feature/<id>-<tema>` → PR a `develop`. Trabajo sin issue: `chore/<tema>`.
 - Este repo (DevOps) solo tiene `main`: sus PRs van directo contra `main`.
