@@ -98,7 +98,7 @@ Los mocks quedan para tests unitarios. Los tests de integración y E2E usan el b
 
 - Ramas: `feature/<id>-<tema>` para issues, `chore/<tema>` para trabajo sin issue.
 - Borrar la rama al mergear. Una vez por mes, limpiar las ramas remotas ya mergeadas, incluidas las `claude/project-thread-*`.
-- Commits atómicos y convencionales. Cada repo se commitea por separado, aunque la sesión esté en la raíz de DevOps.
+- Commits atómicos y convencionales. Cada repo se commitea por separado.
 - Las sesiones pueden commitear y pushear **solo a su rama**. Nunca a `develop` ni a `main`.
 - Cuando la persona pide el PR, lo abren **como draft** mientras los gates no estén en verde. Cuando pasan, lo marcan como listo para revisión y avisan a la persona. Pedir el PR cubre los dos pasos (ver permisos).
 - Ninguna sesión mergea. El merge lo decide una persona.
@@ -119,8 +119,7 @@ Un issue está terminado cuando se cumplen todas estas condiciones:
 3. La rama del PR se borra al mergear. Se configura en GitHub con "Automatically delete head branches" en ambos repos.
 4. El worktree local se elimina, si el issue se trabajó con `git worktree`.
 5. El contrato en `docs/contrato/openapi.yaml` del backend refleja el cambio en `develop`, si el issue lo modificó, y la copia del front está actualizada si el PR del front consume ese cambio.
-6. La nota de traspaso se borra, si el issue tenía una.
-7. La issue está cerrada y movida a Done en el Kanban por la persona que mergeó.
+6. La issue está cerrada y movida a Done en el Kanban por la persona que mergeó.
 
 ### Permisos de los agentes
 
@@ -241,8 +240,8 @@ MyRacing/
 | Fase | Contenido | Secciones |
 |---|---|---|
 | 1 | Seguridad y limpieza de secretos | 2 |
-| 2 | Fuente única de metodología y roles reales | 3, 4 |
-| 3 | Niveles de proceso, sesiones, traspasos | 5, 6, 8 |
+| 2 | Metodología en cada repo y roles reales | 3, 4 |
+| 3 | Niveles de proceso, sesiones, comunicación entre back y front | 5, 6, 8 |
 | 4 | Contratos y stack compartido en dev | 7, 9 |
 | 5 | Git, revisión humana, documentación de ramas | 10, 11, 12, 13 |
 
