@@ -33,7 +33,6 @@ apuntarlo a una base productiva.
 | ------ | -------- |
 | `scripts/verificar-stack.sh` | Comprueba que el stack levantado (cualquier modo) responde de punta a punta |
 | `scripts/proteger-main.sh` | Configura la protección de ramas en GitHub. Lo corre una persona admin |
-| `scripts/copiar-plantillas-github.sh` | Copia las plantillas de issue y PR de `.github/` a los sub-repos |
 
 ## Variables de entorno
 
