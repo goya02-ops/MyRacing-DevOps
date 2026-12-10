@@ -46,6 +46,9 @@ apuntarlo a una base productiva.
 
 ## Seguridad
 
+- CI (`.github/workflows/ci.yml`): `Secrets scan (gitleaks)` en los PR y
+  pushes a `main`, sobre los commits nuevos (el historial viejo tiene una
+  credencial rotada). Es el check obligatorio de `main`.
 - El repo es **público**: todo lo commiteado queda expuesto, también en el
   historial de git.
 - No pegar, imprimir ni escribir en archivos versionados credenciales, tokens

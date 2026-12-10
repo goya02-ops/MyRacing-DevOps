@@ -82,7 +82,7 @@ las que quedan libres y pasarlas a **Ready**.
 | ---- | ---- | ------------ | ------------------- |
 | Backend, Frontend | `develop` | 0 | Los de CI de la rama |
 | Backend, Frontend | `main` | 2 | CI, `Coverage`, `SonarCloud Code Analysis` y `Quality Gate (proyecto)` |
-| DevOps | `main` | 0 | Ninguno todavía (gitleaks llega en la fase de CI) |
+| DevOps | `main` | 0 | `Secrets scan (gitleaks)` |
 
 En todas las ramas protegidas:
 
