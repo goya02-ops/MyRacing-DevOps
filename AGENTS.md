@@ -75,3 +75,5 @@ apuntarlo a una base productiva.
 - `docs/diagramas/` y `docs/minutas/`: diseño y seguimiento del equipo.
 - `docs/politica-git/`: Gitflow simplificado y protección de ramas.
 - `docs/propuesta-flujo-trabajo.md`: registro de las decisiones sobre el flujo.
+- El contrato de la API no vive acá: está en `docs/contrato/openapi.yaml` del
+  backend (fuente de verdad) y el front tiene una copia.

@@ -30,7 +30,6 @@ MyRacing/
 │   ├── .claude/settings.json     # Permisos compartidos (MCP de deploy restringidos)
 │   └── docs/
 │       ├── enunciado.md          # Consigna del trabajo práctico
-│       ├── contratos/            # Contrato OpenAPI, pendiente de pasar al backend
 │       ├── propuesta-flujo-trabajo.md  # Registro de las decisiones sobre el flujo
 │       ├── variables-entorno/    # Variables de entorno (Mercado Pago)
 │       └── diagramas/  minutas/  politica-git/
