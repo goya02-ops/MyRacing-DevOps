@@ -29,8 +29,8 @@ assignees: ''
 
 ## Contrato de la API
 
-<!-- "No cambia", o qué rutas de docs/contratos/openapi.yaml cambian (ese PR va primero, en DevOps). -->
+<!-- "No cambia", o qué rutas de docs/contrato/openapi.yaml del backend cambian. -->
 
 ## Dependencias
 
-<!-- "Ninguna", o "Bloqueada por #N" (etiqueta `bloqueada`) y la nota de traspaso en docs/traspasos/ de DevOps. -->
+<!-- "Ninguna", o "Bloqueada por #N" (etiqueta `bloqueada`). Si el cambio cruza repos, el issue del front queda bloqueado por el del backend. -->

@@ -1,4 +1,0 @@
-name: juez
-description: Revisa cambios solo en lectura y da veredicto APROBADO/CAMBIOS. Rol del pipeline TDD de MyRacing.
-tools: Read, Grep, Glob, Bash
-model: inherit

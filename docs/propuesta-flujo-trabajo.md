@@ -1,6 +1,6 @@
 # Propuesta de cambios al flujo de trabajo
 
-**Estado:** APROBADA el 2026-12-08, con las decisiones de la sección 14. Reemplaza las secciones que contradiga de los `AGENTS.md` y `CLAUDE.md`; las reglas vigentes quedan escritas en el `AGENTS.md` raíz, que es la fuente para trabajar. Este documento queda como registro de la decisión.
+**Estado:** APROBADA el 2026-12-08, con las decisiones de la sección 14. Reemplaza las secciones que contradiga de los `AGENTS.md` y `CLAUDE.md`; la metodología vigente vive en el `AGENTS.md` de cada sub-repo, que es la fuente para trabajar. Este documento queda como registro de la decisión.
 
 ## 1. Objetivo
 
@@ -13,24 +13,27 @@ Mantener los gates de calidad y el TDD, reducir el trabajo de coordinación manu
 - **Restringir** en los permisos de Claude Code las operaciones destructivas de los MCP `railway` y `vercel` (borrar servicios, eliminar deployments, cambiar variables de producción). Los deploys quedan a cargo de una persona o requieren confirmación explícita.
 - **Ningún agente** pega, imprime ni escribe en archivos versionados credenciales, tokens o valores de `.env`.
 
-## 3. Fuente única de metodología
+## 3. Metodología en cada repo
 
-- `AGENTS.md` raíz es la única fuente de la metodología. No contiene credenciales.
-- Cada `CLAUDE.md` tiene como máximo 40 líneas: importa `AGENTS.md` y agrega solo lo específico de Claude Code y del repo.
-- Eliminar las reglas duplicadas en los `CLAUDE.md` de Backend y Frontend (ramas, gates, Playwright, skills). Si algo es del repo, va al `AGENTS.md` de ese repo; si es del proceso, va al raíz.
-- Eliminar referencias a personas concretas en la configuración compartida. Las reglas se escriben en términos de rol.
-- Eliminar la contradicción sobre el onboarding: no preguntar si la persona conoce la metodología. Si una persona nueva la necesita, el `AGENTS.md` raíz tiene la explicación.
+*Actualizada el 2026-12-09: reemplaza a la fuente única en DevOps.*
+
+- Cada sub-repo es autosuficiente: tiene la metodología completa en su `AGENTS.md`, sin depender de DevOps. No contiene credenciales.
+- Los cambios de metodología se hacen a mano, con un PR por repo.
+- El `AGENTS.md` de DevOps cubre solo ese repo: Docker y compose, modos de dev, scripts, variables de entorno, MCPs y documentación del TP.
+- Cada `CLAUDE.md` tiene como máximo 40 líneas: importa el `AGENTS.md` de su repo y agrega solo lo específico de Claude Code.
+- No hay referencias a personas concretas en la configuración compartida. Las reglas se escriben en términos de rol.
+- No preguntar si la persona conoce la metodología. Si una persona nueva la necesita, está en el `AGENTS.md` del repo en el que trabaja.
 
 ## 4. Roles como subagentes reales
 
-- Fuente única en `docs/roles/` de DevOps (un directorio por rol: frontmatter de cada herramienta, cuerpo común y parte de cada repo), con descripción, modelo, herramientas permitidas y criterios.
-- `scripts/generar-agentes.sh` escribe las copias en `.claude/agents/` y `.opencode/agents/` de **cada sub-repo**. Claude Code y OpenCode solo cargan los agentes de la carpeta donde se abre la sesión, así que los roles tienen que vivir en Backend y Frontend. Las copias no se editan a mano.
-- DevOps solo tiene la fuente. Su `.claude/agents/` tiene redirecciones a la copia del sub-repo, para las sesiones que cruzan repos.
+*Actualizada el 2026-12-09: se eliminan la fuente en DevOps y el script generador.*
+
+- Cada sub-repo tiene sus propios roles en `.claude/agents/` y `.opencode/agents/`, con descripción, modelo, herramientas permitidas y criterios. Se editan directamente ahí, sin script generador. Claude Code y OpenCode solo cargan los agentes de la carpeta donde se abre la sesión.
+- Dentro de cada sub-repo, Claude Code y OpenCode usan el mismo cuerpo por rol; un test del repo lo verifica.
 - `juez`: **sin** herramientas de escritura (`Edit`, `Write`, `NotebookEdit`). Solo lee, ejecuta verificaciones y emite veredicto.
 - `tester`: escribe primero el test que falla y debe ejecutarlo para confirmarlo.
 - `programador`: código mínimo para pasar a verde, luego refactor, commits atómicos.
 - Ningún subagente pushea ni abre PRs. Lo hace la sesión principal, y nunca mergea.
-- El contenido de `.opencode/agents/` se migró a la fuente. Un test de cada sub-repo verifica que Claude Code y OpenCode usen el mismo cuerpo.
 
 ## 5. Niveles de proceso según el tipo de issue
 
@@ -44,37 +47,31 @@ La sesión principal asigna el nivel en el primer mensaje del issue y lo deja es
 
 ## 6. Sesiones
 
-- **Una sesión por issue**, abierta en la carpeta del repo que cambia. Si el cambio cruza repos, la sesión se abre en la raíz de DevOps.
+- **Una sesión por issue**, abierta en la carpeta del repo que cambia.
+- Un cambio que cruza repos se divide en dos issues: primero el del backend (contrato e implementación), después el del front (copia del contrato y consumo). El issue del front queda bloqueado por el del backend. Cada uno se trabaja en su sesión, en la carpeta de su repo.
 - Nombre de la sesión: número de issue + tema (`BE-12 paginación circuitos`).
 - Dos issues en el mismo repo en paralelo: `git worktree` en una carpeta distinta. Nunca dos sesiones sobre el mismo árbol de trabajo.
 - Al terminar el PR, cerrar la sesión. No reutilizar sesiones para otros issues.
-- Sin orquestador manual entre chats. La coordinación se hace con los artefactos de las secciones 7 y 8.
+- Sin orquestador manual entre chats. La coordinación se hace con el contrato (secciones 7 y 8).
 
 ## 7. Contratos entre front y back
 
-- Contrato en `docs/contratos/openapi.yaml`: rutas, métodos, parámetros, bodies, respuestas y errores.
-- Todo cambio de contrato se abre como PR contra `main` en DevOps (su única rama) **antes** de implementarse en front o back.
-- Los tests de integración de cada repo validan las respuestas contra el contrato. Si una respuesta se desvía, el test falla.
-- El contrato lo modifica una sesión a la vez. Si dos issues tocan la misma ruta, se coordina en el PR del contrato.
+*Actualizada el 2026-12-09: el contrato pasa de DevOps al backend.*
 
-## 8. Traspasos entre sesiones
+- El contrato vive en `docs/contrato/openapi.yaml` del backend: rutas, métodos, parámetros, bodies, respuestas y errores.
+- Un cambio de contrato se hace en un PR del backend.
+- El front tiene una copia, que se actualiza en el PR del front que consume el cambio.
+- Los tests de integración de cada repo validan las respuestas contra su contrato (el front, contra la copia). Si una respuesta se desvía, el test falla.
+- El contrato lo modifica una sesión a la vez. Si dos issues tocan la misma ruta, se coordina en el PR del backend.
 
-Las sesiones no se comunican en vivo. Cuando una sesión necesita algo de otra, deja una nota versionada en `docs/traspasos/<issue>.md`:
+## 8. Comunicación entre back y front
 
-```markdown
-# Traspaso: <issue origen> → <issue destino>
+*Actualizada el 2026-12-09: reemplaza a las notas de traspaso.*
 
-## Estado
-- Qué está hecho, rama y commit.
-
-## Lo que necesita la otra parte
-- Puntos concretos, con rutas y formatos.
-
-## Preguntas abiertas
-- Cada pregunta tiene que tener una respuesta antes de implementar.
-```
-
-La sesión destino lee la nota antes de empezar. Las notas se borran al cerrar el issue destino.
+- El único canal entre backend y front es el contrato.
+- Todo lo que el front necesita saber del backend está en `docs/contrato/openapi.yaml`, incluidos errores y códigos de estado.
+- No hay archivos de traspaso, ni comentarios ni mensajes entre sesiones.
+- Si una duda no se resuelve con el contrato, la decide una persona y el resultado se escribe en el contrato.
 
 ## 9. Desarrollo con stack corriendo
 
@@ -101,7 +98,7 @@ Los mocks quedan para tests unitarios. Los tests de integración y E2E usan el b
 
 - Ramas: `feature/<id>-<tema>` para issues, `chore/<tema>` para trabajo sin issue.
 - Borrar la rama al mergear. Una vez por mes, limpiar las ramas remotas ya mergeadas, incluidas las `claude/project-thread-*`.
-- Commits atómicos y convencionales. Cada repo se commitea por separado, aunque la sesión esté en la raíz de DevOps.
+- Commits atómicos y convencionales. Cada repo se commitea por separado.
 - Las sesiones pueden commitear y pushear **solo a su rama**. Nunca a `develop` ni a `main`.
 - Cuando la persona pide el PR, lo abren **como draft** mientras los gates no estén en verde. Cuando pasan, lo marcan como listo para revisión y avisan a la persona. Pedir el PR cubre los dos pasos (ver permisos).
 - Ninguna sesión mergea. El merge lo decide una persona.
@@ -121,9 +118,8 @@ Un issue está terminado cuando se cumplen todas estas condiciones:
 2. Todos los checks obligatorios pasaron en el PR, antes del merge.
 3. La rama del PR se borra al mergear. Se configura en GitHub con "Automatically delete head branches" en ambos repos.
 4. El worktree local se elimina, si el issue se trabajó con `git worktree`.
-5. El contrato en `docs/contratos/openapi.yaml` refleja el cambio en `develop`, si el issue lo modificó.
-6. La nota de traspaso se borra, si el issue tenía una.
-7. La issue está cerrada y movida a Done en el Kanban por la persona que mergeó.
+5. El contrato en `docs/contrato/openapi.yaml` del backend refleja el cambio en `develop`, si el issue lo modificó, y la copia del front está actualizada si el PR del front consume ese cambio.
+6. La issue está cerrada y movida a Done en el Kanban por la persona que mergeó.
 
 ### Permisos de los agentes
 
@@ -206,6 +202,8 @@ Cualquiera de los cuatro integrantes puede aprobar. No hay rotación ni revisor 
 
 ## 13. Layout de trabajo
 
+*Revisada el 2026-12-09: se mantiene el layout actual.*
+
 Carpetas hermanas dentro de una carpeta padre `MyRacing/`. Cada repo tiene su propio `.git`:
 
 ```
@@ -215,8 +213,8 @@ MyRacing/
 └── MyRacing-Frontend/   ← repo propio
 ```
 
-- Una sesión por issue, abierta en la carpeta del repo que cambia.
-- Cambios que cruzan repos: sesión en `MyRacing-DevOps/` con los otros dos repos agregados como carpetas adicionales (verificar que la app lo permita).
+- Las sesiones se abren en la carpeta del repo que cambia, una por issue.
+- Un cambio que cruza repos se divide en dos issues, primero backend y después front, cada uno en su sesión y en la carpeta de su repo (sección 6).
 - Cada cambio se commitea en el repo que corresponde.
 - Worktrees en `MyRacing-DevOps/.worktrees/`, ignorado por `.gitignore`.
 - Los sub-repos ya no se ignoran desde DevOps: se eliminan la regla de `.gitignore` y la nota del `CLAUDE.md` sobre dos ubicaciones.
@@ -242,8 +240,8 @@ MyRacing/
 | Fase | Contenido | Secciones |
 |---|---|---|
 | 1 | Seguridad y limpieza de secretos | 2 |
-| 2 | Fuente única de metodología y roles reales | 3, 4 |
-| 3 | Niveles de proceso, sesiones, traspasos | 5, 6, 8 |
+| 2 | Metodología en cada repo y roles reales | 3, 4 |
+| 3 | Niveles de proceso, sesiones, comunicación entre back y front | 5, 6, 8 |
 | 4 | Contratos y stack compartido en dev | 7, 9 |
 | 5 | Git, revisión humana, documentación de ramas | 10, 11, 12, 13 |
 
