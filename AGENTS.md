@@ -32,7 +32,6 @@ apuntarlo a una base productiva.
 | Script | Qué hace |
 | ------ | -------- |
 | `scripts/verificar-stack.sh` | Comprueba que el stack levantado (cualquier modo) responde de punta a punta |
-| `scripts/proteger-main.sh` | Configura la protección de ramas en GitHub. Lo corre una persona admin |
 
 ## Variables de entorno
 

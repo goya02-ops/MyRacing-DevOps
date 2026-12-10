@@ -100,6 +100,8 @@ de compañeros solo se pide en el release: dos en `main` de Backend y
 Frontend. En `develop` y en DevOps la persona mergea sola con los checks en
 verde.
 
-`scripts/proteger-main.sh` aplica esta configuración (conserva los checks
-obligatorios que ya tiene cada rama) y activa *Automatically delete head
-branches*. Lo corre una persona con `gh` autenticado como admin.
+Esta tabla es la referencia de la configuración. La aplica una persona admin
+en GitHub (Settings → Branches, o `gh api` sobre
+`repos/<owner>/<repo>/branches/<rama>/protection`). En los 3 repos además
+están activados *Automatically delete head branches* y desactivado el
+auto-merge.
