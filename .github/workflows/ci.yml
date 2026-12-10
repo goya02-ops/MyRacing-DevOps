@@ -1,0 +1,57 @@
+name: CI
+
+# Check obligatorio de main (branch protection): Secrets scan (gitleaks).
+# El repo es público y maneja compose, .env.example y config de MCPs: este
+# check frena credenciales antes de que lleguen al historial.
+#
+# Solo `pull_request` (nunca `pull_request_target`): los PRs desde forks no
+# reciben secrets ni token con escritura.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  secrets-scan:
+    name: Secrets scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Rango de commits a escanear
+        # Solo los commits nuevos: el historial viejo ya es público y se
+        # limpia rotando credenciales, no reescribiéndolo.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            rango="$PR_BASE..$PR_HEAD"
+          elif [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            rango="$PUSH_AFTER~1..$PUSH_AFTER"
+          else
+            rango="$PUSH_BEFORE..$PUSH_AFTER"
+          fi
+          echo "Rango: $rango"
+          echo "RANGO=$rango" >> "$GITHUB_ENV"
+
+      - name: gitleaks
+        # Imagen fijada por digest (v8.30.1), igual que en Backend y Frontend:
+        # la action oficial pide licencia para organizaciones.
+        run: |
+          docker run --rm -v "$PWD:/repo" \
+            zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --no-banner --verbose --log-opts="$RANGO"
